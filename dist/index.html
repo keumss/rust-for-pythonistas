@@ -1,0 +1,5393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust for Pythonistas — 파이썬 중급자를 위한 Rust 실전 가이드</title>
+  <meta name="description" content="파이썬 중급 개발자를 위한 Rust 학습 웹사이트. 설치·실행부터 소유권, Result, Trait, 동시성, PyO3 연동 및 4개 미니 프로젝트까지 체계적으로 익힙니다." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c4452b'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='monospace' font-weight='800' font-size='15' fill='%23ffffff'%3ERs%3C/text%3E%3C/svg%3E" />
+  <style>
+/* Design Tokens — Warm Technical Editorial Palette */
+:root {
+  --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'SFMono-Regular',
+    Menlo, Monaco, Consolas, monospace;
+
+  /* Light Mode Surfaces */
+  --bg-page: #faf8f4;
+  --bg-sidebar: #f2ede5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5f1ea;
+  --bg-hover: #ebe5dc;
+
+  /* Borders */
+  --border-subtle: #e5dfd5;
+  --border-strong: #d4cbc0;
+
+  /* Text Hierarchy */
+  --text-primary: #1b2028;
+  --text-secondary: #4c5563;
+  --text-muted: #737c8a;
+
+  /* Brand & Semantic Accents */
+  --accent: #c4452b;
+  --accent-hover: #a7351d;
+  --accent-soft: rgba(196, 69, 43, 0.1);
+  --accent-contrast: #ffffff;
+
+  --python-accent: #2c679c;
+  --python-soft: rgba(44, 103, 156, 0.09);
+
+  --success: #227850;
+  --success-soft: rgba(34, 120, 80, 0.1);
+
+  --warning: #ad6512;
+  --warning-soft: rgba(173, 101, 18, 0.1);
+
+  --danger: #bf2f2f;
+  --danger-soft: rgba(191, 47, 47, 0.1);
+
+  /* Track Colors */
+  --track-basics: #227850;
+  --track-intermediate: #2c679c;
+  --track-practical: #c4452b;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(27, 32, 40, 0.05);
+  --shadow-md: 0 6px 20px rgba(27, 32, 40, 0.07);
+  --shadow-lg: 0 18px 40px rgba(27, 32, 40, 0.14);
+
+  /* Layout */
+  --sidebar-width: 296px;
+  --topbar-height: 58px;
+  --content-max-width: 820px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+[data-theme='dark'] {
+  --bg-page: #12151a;
+  --bg-sidebar: #171b22;
+  --bg-surface: #1d222b;
+  --bg-subtle: #232934;
+  --bg-hover: #2a313e;
+
+  --border-subtle: #2b3340;
+  --border-strong: #3a4456;
+
+  --text-primary: #eaeef4;
+  --text-secondary: #aeb8c6;
+  --text-muted: #7e8a9c;
+
+  --accent: #e46b4f;
+  --accent-hover: #ee8269;
+  --accent-soft: rgba(228, 107, 79, 0.14);
+  --accent-contrast: #12151a;
+
+  --python-accent: #68a8df;
+  --python-soft: rgba(104, 168, 223, 0.14);
+
+  --success: #4cc289;
+  --success-soft: rgba(76, 194, 137, 0.13);
+
+  --warning: #e5a94c;
+  --warning-soft: rgba(229, 169, 76, 0.14);
+
+  --danger: #eb6b6b;
+  --danger-soft: rgba(235, 107, 107, 0.14);
+
+  --track-basics: #4cc289;
+  --track-intermediate: #68a8df;
+  --track-practical: #e46b4f;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.55);
+}
+
+
+/* Syntax Highlighter & Code Block Styles */
+.code-block {
+  margin: 1.25rem 0 1.5rem;
+  border-radius: var(--radius-md);
+  background: #171a21;
+  border: 1px solid #2a303d;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  background: #1f242e;
+  border-bottom: 1px solid #2b3140;
+  font-size: 0.78rem;
+  color: #a6b0c3;
+}
+
+.code-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.code-lang-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: #2b3242;
+  color: #d6deeb;
+}
+
+.code-lang-badge.lang-rust {
+  background: rgba(228, 107, 79, 0.2);
+  color: #f3957e;
+}
+
+.code-lang-badge.lang-python {
+  background: rgba(104, 168, 223, 0.2);
+  color: #8cc4f2;
+}
+
+.code-lang-badge.lang-toml {
+  background: rgba(232, 192, 110, 0.18);
+  color: #ebd08c;
+}
+
+.code-lang-badge.lang-bash {
+  background: rgba(118, 199, 183, 0.18);
+  color: #8ad6c7;
+}
+
+.code-filename {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #cfd7e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.code-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.26rem 0.6rem;
+  border-radius: 5px;
+  border: 1px solid #343c4e;
+  background: #252b38;
+  color: #d2daea;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.code-btn:hover {
+  background: #303849;
+  border-color: #49546b;
+  color: #ffffff;
+}
+
+.code-btn.is-copied {
+  background: rgba(76, 194, 137, 0.18);
+  border-color: rgba(76, 194, 137, 0.5);
+  color: #7ee2b0;
+}
+
+.code-body {
+  overflow-x: auto;
+  padding: 0.85rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.845rem;
+  line-height: 1.64;
+  color: #dde3ee;
+  tab-size: 4;
+}
+
+.code-line {
+  display: flex;
+  padding: 0 1rem 0 0;
+  min-width: max-content;
+}
+
+.code-line.is-highlighted {
+  background: rgba(228, 107, 79, 0.15);
+  box-shadow: inset 3px 0 0 #e46b4f;
+}
+
+.line-no {
+  user-select: none;
+  flex: 0 0 3rem;
+  padding-right: 0.9rem;
+  text-align: right;
+  color: #5a657a;
+  font-size: 0.78rem;
+}
+
+.line-text {
+  white-space: pre;
+  flex: 1;
+}
+
+/* Syntax Token Palette (High-contrast warm slate theme) */
+.tok-kw {
+  color: #f08a6c;
+  font-weight: 600;
+}
+
+.tok-type {
+  color: #e8c06e;
+}
+
+.tok-macro {
+  color: #76c7b7;
+  font-weight: 500;
+}
+
+.tok-fn {
+  color: #7bb4eb;
+}
+
+.tok-str {
+  color: #99cb85;
+}
+
+.tok-num {
+  color: #e6a072;
+}
+
+.tok-lifetime {
+  color: #df96bb;
+  font-style: italic;
+}
+
+.tok-attr {
+  color: #a4b1c8;
+  font-style: italic;
+}
+
+.tok-const {
+  color: #e6a072;
+  font-weight: 600;
+}
+
+.tok-comment {
+  color: #7b879d;
+  font-style: italic;
+}
+
+.tok-op {
+  color: #c6d0e0;
+}
+
+.tok-prompt {
+  color: #76c7b7;
+  font-weight: 700;
+  user-select: none;
+}
+
+/* Attached Output / Compiler Error Panel */
+.code-output-wrap {
+  border-top: 1px solid #2b3140;
+  background: #12151b;
+}
+
+.code-output-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.95rem;
+  background: transparent;
+  border: none;
+  color: #9aa7bd;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.code-output-toggle:hover {
+  background: rgba(255, 255, 255, 0.03);
+  color: #dde4f0;
+}
+
+.code-output-toggle.is-error {
+  color: #f08989;
+}
+
+.code-output-pre {
+  margin: 0;
+  padding: 0.75rem 1rem 0.95rem;
+  border-top: 1px dashed #29303e;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.58;
+  color: #c4d0e3;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.code-output-pre.is-error {
+  color: #f4a4a4;
+  background: rgba(191, 47, 47, 0.08);
+}
+
+.code-output-pre[hidden] {
+  display: none;
+}
+
+
+/* Main Application Layout & Components */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 0.14rem 0.38rem;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+/* App Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Top Mobile Bar */
+.mobile-topbar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-height);
+  padding: 0 1rem;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: center;
+  justify-content: space-between;
+  z-index: 40;
+}
+
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 36px;
+  padding: 0 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+/* Sidebar */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  transition: transform 0.22s ease;
+}
+
+.sidebar-header {
+  padding: 1.15rem 1.1rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: -0.04em;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-weight: 750;
+  font-size: 0.98rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.brand-subtitle {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sidebar-progress {
+  margin-bottom: 0.8rem;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.search-wrap {
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem 0.5rem 2.1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+  font-size: 0.85rem;
+}
+
+/* Sidebar Navigation */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.75rem 0.7rem 1.2rem;
+}
+
+.nav-quick-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.quick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.46rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quick-btn:hover,
+.quick-btn.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.track-group {
+  margin-bottom: 1.1rem;
+}
+
+.track-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.5rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.track-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 0.45rem;
+}
+
+.track-dot.basics { background: var(--track-basics); }
+.track-dot.intermediate { background: var(--track-intermediate); }
+.track-dot.practical { background: var(--track-practical); }
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.48rem 0.58rem;
+  margin-bottom: 2px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.nav-item.is-active {
+  background: var(--bg-surface);
+  color: var(--accent);
+  font-weight: 650;
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  color: transparent;
+  transition: all 0.15s ease;
+}
+
+.nav-item.is-done .nav-check {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.nav-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.nav-badge-project {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.06rem 0.36rem;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-right: 0.3rem;
+  vertical-align: 1px;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 15, 20, 0.45);
+  z-index: 45;
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-width: 0;
+}
+
+.content-container {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 2.5rem 2.2rem 5rem;
+}
+
+/* Home / Overview Page */
+.hero-section {
+  padding-bottom: 2rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.55rem;
+}
+
+.hero-title {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.hero-lead {
+  margin: 0 0 1.5rem;
+  font-size: 1.03rem;
+  color: var(--text-secondary);
+  max-width: 64ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1.2rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1.15rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--bg-subtle);
+  border-color: var(--text-muted);
+}
+
+/* Track Roadmap Cards */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+  margin-bottom: 2.25rem;
+}
+
+.track-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.45rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.track-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.track-card-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.track-card-stat {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.track-card-desc {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.track-lesson-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.5rem;
+}
+
+.track-lesson-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.track-lesson-chip:hover {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+.track-lesson-chip.is-project {
+  background: var(--accent-soft);
+  border-color: rgba(196, 69, 43, 0.25);
+}
+
+/* Lesson Article Typography */
+.lesson-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.meta-tag.track-basics { color: var(--track-basics); background: var(--success-soft); border-color: transparent; }
+.meta-tag.track-intermediate { color: var(--track-intermediate); background: var(--python-soft); border-color: transparent; }
+.meta-tag.track-practical { color: var(--track-practical); background: var(--accent-soft); border-color: transparent; }
+
+.lesson-title {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.lesson-summary {
+  margin: 0 0 1.8rem;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lesson-section {
+  margin-bottom: 2.3rem;
+}
+
+.lesson-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.lesson-section h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.lesson-section p {
+  margin: 0 0 0.9rem;
+  color: var(--text-primary);
+}
+
+.lesson-section ul,
+.lesson-section ol {
+  margin: 0 0 1rem;
+  padding-left: 1.35rem;
+}
+
+.lesson-section li {
+  margin-bottom: 0.42rem;
+}
+
+/* Callout Boxes */
+.callout {
+  margin: 1.2rem 0 1.4rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent);
+  background: var(--bg-surface);
+  font-size: 0.92rem;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.callout.type-python {
+  border-left-color: var(--python-accent);
+  background: var(--python-soft);
+}
+.callout.type-python .callout-title { color: var(--python-accent); }
+
+.callout.type-tip {
+  border-left-color: var(--success);
+  background: var(--success-soft);
+}
+.callout.type-tip .callout-title { color: var(--success); }
+
+.callout.type-warn {
+  border-left-color: var(--warning);
+  background: var(--warning-soft);
+}
+.callout.type-warn .callout-title { color: var(--warning); }
+
+/* Python vs Rust Comparison Grid */
+.compare-block {
+  margin: 1.35rem 0 1.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.compare-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.compare-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.compare-tabs {
+  display: none;
+  gap: 0.3rem;
+}
+
+.compare-tab-btn {
+  padding: 0.25rem 0.65rem;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compare-tab-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background: #2b3140;
+}
+
+.compare-pane {
+  min-width: 0;
+}
+
+.compare-pane .code-block {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  height: 100%;
+  box-shadow: none;
+}
+
+.compare-note {
+  padding: 0.75rem 1rem;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Tables */
+.data-table-wrap {
+  overflow-x: auto;
+  margin: 1.2rem 0 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.data-table th {
+  padding: 0.7rem 0.9rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  font-weight: 700;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.data-table td {
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Interactive Quiz Card */
+.quiz-box {
+  margin: 2rem 0;
+  padding: 1.35rem 1.45rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.quiz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.quiz-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.quiz-question {
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.quiz-opt {
+  width: 100%;
+  text-align: left;
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+.quiz-opt.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.quiz-opt.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.quiz-feedback {
+  margin-top: 0.95rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.quiz-feedback.is-correct {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+}
+
+.quiz-feedback.is-wrong {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+}
+
+/* Mini-Project Workbench */
+.project-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0.9rem 0 1.4rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.project-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s ease;
+}
+
+.project-check-item:hover {
+  background: var(--bg-subtle);
+}
+
+.project-check-item input[type='checkbox'] {
+  margin-top: 0.25rem;
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.project-check-item.is-checked span {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.hints-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.9rem 0 1.5rem;
+}
+
+.hint-item {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.hint-item summary {
+  padding: 0.75rem 1rem;
+  font-weight: 650;
+  font-size: 0.9rem;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hint-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.hint-item summary::after {
+  content: '+';
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hint-item[open] summary::after {
+  content: '−';
+}
+
+.hint-body {
+  padding: 0.2rem 1rem 1rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Solution File Tabs */
+.solution-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.8rem 0 0;
+}
+
+.solution-tab-btn {
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border: 1px solid var(--border-subtle);
+  border-bottom: none;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.solution-tab-btn.is-active {
+  background: #1f242e;
+  color: #f3957e;
+  border-color: #2a303d;
+}
+
+.solution-panel .code-block {
+  margin-top: 0;
+  border-top-left-radius: 0;
+}
+
+/* Footer Nav & Complete Button */
+.lesson-footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.complete-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.btn-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-complete.is-done {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.prev-next-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.nav-card-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.nav-card-btn:hover {
+  border-color: var(--accent);
+}
+
+.nav-card-btn.is-next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.nav-card-dir {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.nav-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* Cheatsheet Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 15, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  z-index: 80;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 920px;
+  max-height: 86vh;
+  background: var(--bg-page);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.35rem;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 750;
+}
+
+.modal-body {
+  padding: 1.25rem 1.35rem 1.6rem;
+  overflow-y: auto;
+}
+
+.cheat-category {
+  margin-bottom: 1.5rem;
+}
+
+.cheat-category h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.96rem;
+  color: var(--accent);
+}
+
+/* Empty search state */
+.empty-search {
+  padding: 1.2rem 0.6rem;
+  text-align: center;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .mobile-topbar {
+    display: flex;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    width: min(86vw, 310px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop.is-open {
+    display: block;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding-top: var(--topbar-height);
+  }
+
+  .content-container {
+    padding: 1.5rem 1.15rem 4rem;
+  }
+
+  .compare-tabs {
+    display: flex;
+  }
+
+  .compare-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-pane[hidden] {
+    display: none;
+  }
+
+  .prev-next-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <button id="mobile-menu-btn" class="icon-btn" type="button" aria-label="목차 열기">
+      ☰ 목차
+    </button>
+    <button id="mobile-brand-btn" class="mobile-brand" type="button">
+      <span class="brand-mark">Rs</span>
+      <span>Rust for Pythonistas</span>
+    </button>
+    <button id="mobile-theme-btn" class="icon-btn" type="button" aria-label="테마 전환">
+      🌓
+    </button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="커리큘럼 목차">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <button id="brand-home-btn" class="brand-btn" type="button">
+            <span class="brand-mark">Rs</span>
+            <div>
+              <div class="brand-title">Rust for Pythonistas</div>
+              <div class="brand-subtitle">파이썬 중급자를 위한 Rust</div>
+            </div>
+          </button>
+          <div class="header-controls">
+            <button id="theme-toggle-btn" class="icon-btn" type="button" title="라이트/다크 테마 전환" aria-label="테마 전환">
+              🌓
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-progress">
+          <div class="progress-meta">
+            <span>학습 진도</span>
+            <span id="progress-label">0 / 15 완료 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            id="curriculum-search"
+            class="search-input"
+            type="search"
+            placeholder="키워드 검색 (예: 소유권, Option, tokio)"
+            aria-label="커리큘럼 검색"
+          />
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="트랙별 레슨">
+        <div class="nav-quick-links">
+          <button id="nav-home-btn" class="quick-btn" type="button">로드맵 홈</button>
+          <button id="open-cheatsheet-btn" class="quick-btn" type="button">Py↔Rs 치트시트</button>
+        </div>
+        <div id="sidebar-tracks"></div>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="main-content">
+      <article id="view-root" class="content-container"></article>
+    </main>
+  </div>
+
+  <!-- Python <-> Rust Quick Cheatsheet Modal -->
+  <div id="cheatsheet-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cheatsheet-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="cheatsheet-title">Python ↔ Rust 빠른 대응 치트시트</h2>
+        <button id="close-cheatsheet-btn" class="icon-btn" type="button" aria-label="닫기">✕ 닫기</button>
+      </div>
+      <div id="cheatsheet-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+
+"use strict";
+
+/**
+ * Zero-dependency, CSP-safe single-pass syntax highlighter
+ * Supports: Rust (rust/rs), Python (python/py), TOML (toml), Bash (bash/sh/shell)
+ */
+
+const RUST_KEYWORDS = new Set([
+  'as', 'async', 'await', 'break', 'const', 'continue', 'crate', 'dyn', 'else',
+  'enum', 'extern', 'false', 'fn', 'for', 'if', 'impl', 'in', 'let', 'loop',
+  'match', 'mod', 'move', 'mut', 'pub', 'ref', 'return', 'self', 'Self',
+  'static', 'struct', 'super', 'trait', 'true', 'type', 'unsafe', 'use',
+  'where', 'while', 'yield'
+]);
+
+const RUST_PRIMITIVES = new Set([
+  'bool', 'char', 'str', 'i8', 'i16', 'i32', 'i64', 'i128', 'isize',
+  'u8', 'u16', 'u32', 'u64', 'u128', 'usize', 'f32', 'f64'
+]);
+
+const PYTHON_KEYWORDS = new Set([
+  'and', 'as', 'assert', 'async', 'await', 'break', 'case', 'class',
+  'continue', 'def', 'del', 'elif', 'else', 'except', 'False', 'finally',
+  'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'match',
+  'None', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'True',
+  'try', 'while', 'with', 'yield'
+]);
+
+const PYTHON_BUILTINS = new Set([
+  'int', 'float', 'str', 'bool', 'list', 'dict', 'set', 'tuple', 'bytes',
+  'object', 'print', 'len', 'range', 'enumerate', 'zip', 'map', 'filter',
+  'sum', 'min', 'max', 'sorted', 'open', 'super', 'isinstance', 'type',
+  'any', 'all', 'next', 'iter', 'abs', 'round', 'id', 'hash', 'repr'
+]);
+
+const BASH_COMMANDS = new Set([
+  'cargo', 'rustup', 'rustc', 'rustfmt', 'clippy', 'git', 'curl', 'cd', 'ls',
+  'cat', 'echo', 'mkdir', 'rm', 'cp', 'mv', 'python', 'python3', 'pip', 'uv',
+  'poetry', 'pytest', 'maturin', 'nc', 'telnet', 'export', 'source', 'sh',
+  'bash', 'printf', 'grep', 'rg', 'time', 'xcode-select'
+]);
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function wrap(cls, text) {
+  if (!cls) return escapeHtml(text);
+  return `<span class="tok-${cls}">${escapeHtml(text)}</span>`;
+}
+
+function normalizeLang(lang) {
+  const l = String(lang || 'text').toLowerCase().trim();
+  if (l === 'rs' || l === 'rust') return 'rust';
+  if (l === 'py' || l === 'python') return 'python';
+  if (l === 'toml') return 'toml';
+  if (l === 'sh' || l === 'shell' || l === 'bash' || l === 'console') return 'bash';
+  return 'text';
+}
+
+function tokenizeRust(code) {
+  const tokens = [];
+  let i = 0;
+  const len = code.length;
+
+  while (i < len) {
+    const ch = code[i];
+    const next = code[i + 1];
+
+    // 1. Line / doc comment
+    if (ch === '/' && next === '/') {
+      const start = i;
+      while (i < len && code[i] !== '\n') i++;
+      tokens.push({ cls: 'comment', text: code.slice(start, i) });
+      continue;
+    }
+
+    // 2. Block comment (supports nesting)
+    if (ch === '/' && next === '*') {
+      const start = i;
+      i += 2;
+      let depth = 1;
+      while (i < len && depth > 0) {
+        if (code[i] === '/' && code[i + 1] === '*') {
+          depth++;
+          i += 2;
+        } else if (code[i] === '*' && code[i + 1] === '/') {
+          depth--;
+          i += 2;
+        } else {
+          i++;
+        }
+      }
+      tokens.push({ cls: 'comment', text: code.slice(start, i) });
+      continue;
+    }
+
+    // 3. Attribute: #[...] or #![...]
+    if (ch === '#' && (next === '[' || (next === '!' && code[i + 2] === '['))) {
+      const start = i;
+      i += next === '!' ? 3 : 2;
+      let depth = 1;
+      let inStr = false;
+      while (i < len && depth > 0) {
+        if (code[i] === '"' && code[i - 1] !== '\\') {
+          inStr = !inStr;
+        } else if (!inStr) {
+          if (code[i] === '[') depth++;
+          else if (code[i] === ']') depth--;
+        }
+        i++;
+      }
+      tokens.push({ cls: 'attr', text: code.slice(start, i) });
+      continue;
+    }
+
+    // 4. Raw string: r"...", r#"..."#, br#"..."#
+    if ((ch === 'r' || (ch === 'b' && next === 'r')) && (code[i + 1] === '"' || code[i + 1] === '#' || (ch === 'b' && (code[i + 2] === '"' || code[i + 2] === '#')))) {
+      const slice = code.slice(i);
+      const rawMatch = slice.match(/^b?r(#*)"/);
+      if (rawMatch) {
+        const hashes = rawMatch[1];
+        const openLen = rawMatch[0].length;
+        const closeDelim = '"' + hashes;
+        const endIdx = slice.indexOf(closeDelim, openLen);
+        const totalLen = endIdx === -1 ? slice.length : endIdx + closeDelim.length;
+        tokens.push({ cls: 'str', text: code.slice(i, i + totalLen) });
+        i += totalLen;
+        continue;
+      }
+    }
+
+    // 5. Byte string b"..." or regular string "..."
+    if (ch === '"' || (ch === 'b' && next === '"')) {
+      const start = i;
+      i += ch === 'b' ? 2 : 1;
+      while (i < len) {
+        if (code[i] === '\\') {
+          i += 2;
+          continue;
+        }
+        if (code[i] === '"') {
+          i++;
+          break;
+        }
+        i++;
+      }
+      tokens.push({ cls: 'str', text: code.slice(start, i) });
+      continue;
+    }
+
+    // 6. Char literal or Lifetime
+    if (ch === '\'' || (ch === 'b' && next === '\'')) {
+      const slice = code.slice(i);
+      // Byte char or char literal
+      const charMatch = slice.match(/^b?'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^'\\\n])'/);
+      if (charMatch) {
+        tokens.push({ cls: 'str', text: charMatch[0] });
+        i += charMatch[0].length;
+        continue;
+      }
+      // Lifetime ('a, 'static, '_)
+      if (ch === '\'') {
+        const ltMatch = slice.match(/^'(?:[a-zA-Z_][a-zA-Z0-9_]*)/);
+        if (ltMatch) {
+          tokens.push({ cls: 'lifetime', text: ltMatch[0] });
+          i += ltMatch[0].length;
+          continue;
+        }
+      }
+    }
+
+    // 7. Numbers (hex, bin, oct, float, int with type suffix; avoid eating '..' range)
+    if (/[0-9]/.test(ch)) {
+      const slice = code.slice(i);
+      const numMatch = slice.match(
+        /^(?:0x[0-9a-fA-F_]+|0b[01_]+|0o[0-7_]+|\d[\d_]*(?:\.(?!\.)\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64)?/
+      );
+      if (numMatch) {
+        tokens.push({ cls: 'num', text: numMatch[0] });
+        i += numMatch[0].length;
+        continue;
+      }
+    }
+
+    // 8. Identifiers, keywords, macros, types, functions
+    if (/[a-zA-Z_]/.test(ch)) {
+      const start = i;
+      while (i < len && /[a-zA-Z0-9_]/.test(code[i])) i++;
+      const word = code.slice(start, i);
+
+      // Macro invocation: word!
+      if (code[i] === '!' && code[i + 1] !== '=') {
+        i++;
+        tokens.push({ cls: 'macro', text: word + '!' });
+        continue;
+      }
+
+      if (RUST_KEYWORDS.has(word)) {
+        tokens.push({ cls: 'kw', text: word });
+      } else if (RUST_PRIMITIVES.has(word) || /^[A-Z][a-zA-Z0-9_]*$/.test(word)) {
+        // Distinguish CONSTANTS (ALL_CAPS with len >= 2 and not single-letter generic like T, E, K, V)
+        if (/^[A-Z][A-Z0-9_]+$/.test(word) && word.length >= 2) {
+          tokens.push({ cls: 'const', text: word });
+        } else {
+          tokens.push({ cls: 'type', text: word });
+        }
+      } else {
+        // Check if this identifier is a function declaration (`fn foo<...>(...)`)
+        // or a function call (`foo(` / `foo::<`)
+        let prevSig = null;
+        for (let k = tokens.length - 1; k >= 0; k--) {
+          if (tokens[k].text.trim() !== '') {
+            prevSig = tokens[k];
+            break;
+          }
+        }
+        let j = i;
+        while (j < len && code[j] === ' ') j++;
+        const isFnDecl = prevSig && prevSig.cls === 'kw' && prevSig.text === 'fn';
+        const isFnCall = code[j] === '(' || (code[j] === ':' && code[j + 1] === ':' && code[j + 2] === '<');
+        if (isFnDecl || isFnCall) {
+          tokens.push({ cls: 'fn', text: word });
+        } else {
+          tokens.push({ cls: '', text: word });
+        }
+      }
+      continue;
+    }
+
+    // 9. Operators & punctuation
+    const opMatch = code.slice(i).match(/^(?:->|=>|::|\.\.=|\.\.|&&|\|\||==|!=|<=|>=|\+=|-=|\*=|\/=|%=|\?|[&*+\-/%^=<>!|])/);
+    if (opMatch) {
+      tokens.push({ cls: 'op', text: opMatch[0] });
+      i += opMatch[0].length;
+      continue;
+    }
+
+    // Fallback single char (whitespace, brackets, etc.)
+    tokens.push({ cls: '', text: ch });
+    i++;
+  }
+
+  return tokens;
+}
+
+function tokenizePython(code) {
+  const tokens = [];
+  let i = 0;
+  const len = code.length;
+
+  while (i < len) {
+    const ch = code[i];
+
+    // 1. Comment
+    if (ch === '#') {
+      const start = i;
+      while (i < len && code[i] !== '\n') i++;
+      tokens.push({ cls: 'comment', text: code.slice(start, i) });
+      continue;
+    }
+
+    // 2. Decorator
+    if (ch === '@') {
+      const slice = code.slice(i);
+      const decMatch = slice.match(/^@[a-zA-Z_][a-zA-Z0-9_.]*/);
+      if (decMatch) {
+        tokens.push({ cls: 'attr', text: decMatch[0] });
+        i += decMatch[0].length;
+        continue;
+      }
+    }
+
+    // 3. Strings (including f/r/b/u prefixes and triple-quoted)
+    const strPrefixMatch = code.slice(i).match(/^[furbFURB]{0,2}(?:"""|'''|"|')/);
+    if (strPrefixMatch && (strPrefixMatch[0].endsWith('"') || strPrefixMatch[0].endsWith("'"))) {
+      // Ensure prefix isn't part of an identifier (check previous char)
+      const prevCh = i > 0 ? code[i - 1] : '';
+      const hasPrefix = strPrefixMatch[0].length > (strPrefixMatch[0].endsWith('"""') || strPrefixMatch[0].endsWith("'''") ? 3 : 1);
+      if (!hasPrefix || !/[a-zA-Z0-9_]/.test(prevCh)) {
+        const delim = strPrefixMatch[0].endsWith('"""')
+          ? '"""'
+          : strPrefixMatch[0].endsWith("'''")
+            ? "'''"
+            : strPrefixMatch[0].slice(-1);
+        const start = i;
+        i += strPrefixMatch[0].length;
+        if (delim.length === 3) {
+          const endIdx = code.indexOf(delim, i);
+          i = endIdx === -1 ? len : endIdx + 3;
+        } else {
+          while (i < len) {
+            if (code[i] === '\\') {
+              i += 2;
+              continue;
+            }
+            if (code[i] === delim || code[i] === '\n') {
+              if (code[i] === delim) i++;
+              break;
+            }
+            i++;
+          }
+        }
+        tokens.push({ cls: 'str', text: code.slice(start, i) });
+        continue;
+      }
+    }
+
+    // 4. Numbers
+    if (/[0-9]/.test(ch)) {
+      const numMatch = code.slice(i).match(/^(?:0x[0-9a-fA-F_]+|0b[01_]+|0o[0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)/);
+      if (numMatch) {
+        tokens.push({ cls: 'num', text: numMatch[0] });
+        i += numMatch[0].length;
+        continue;
+      }
+    }
+
+    // 5. Identifiers
+    if (/[a-zA-Z_]/.test(ch)) {
+      const start = i;
+      while (i < len && /[a-zA-Z0-9_]/.test(code[i])) i++;
+      const word = code.slice(start, i);
+
+      if (PYTHON_KEYWORDS.has(word)) {
+        tokens.push({ cls: 'kw', text: word });
+      } else if (PYTHON_BUILTINS.has(word)) {
+        tokens.push({ cls: 'type', text: word });
+      } else if (/^[A-Z][A-Z0-9_]+$/.test(word) && word.length >= 2) {
+        tokens.push({ cls: 'const', text: word });
+      } else if (/^[A-Z][a-zA-Z0-9_]*$/.test(word)) {
+        tokens.push({ cls: 'type', text: word });
+      } else {
+        let j = i;
+        while (j < len && code[j] === ' ') j++;
+        if (code[j] === '(') {
+          tokens.push({ cls: 'fn', text: word });
+        } else {
+          tokens.push({ cls: '', text: word });
+        }
+      }
+      continue;
+    }
+
+    // 6. Operators
+    const opMatch = code.slice(i).match(/^(?:->|==|!=|<=|>=|\*\*|\/\/|\+=|-=|\*=|\/=|:=|[+\-*/%=<>|&^~])/);
+    if (opMatch) {
+      tokens.push({ cls: 'op', text: opMatch[0] });
+      i += opMatch[0].length;
+      continue;
+    }
+
+    tokens.push({ cls: '', text: ch });
+    i++;
+  }
+
+  return tokens;
+}
+
+function tokenizeToml(code) {
+  const tokens = [];
+  const lines = code.split('\n');
+
+  lines.forEach((line, lineIdx) => {
+    let i = 0;
+    const len = line.length;
+
+    // Section header [package] or [[bin]]
+    const secMatch = line.match(/^(\s*)(\[+[^\]]+\]+)/);
+    if (secMatch) {
+      if (secMatch[1]) tokens.push({ cls: '', text: secMatch[1] });
+      tokens.push({ cls: 'attr', text: secMatch[2] });
+      i = secMatch[0].length;
+    }
+
+    while (i < len) {
+      const ch = line[i];
+
+      if (ch === '#') {
+        tokens.push({ cls: 'comment', text: line.slice(i) });
+        break;
+      }
+
+      if (ch === '"' || ch === "'") {
+        const start = i;
+        i++;
+        while (i < len) {
+          if (ch === '"' && line[i] === '\\') {
+            i += 2;
+            continue;
+          }
+          if (line[i] === ch) {
+            i++;
+            break;
+          }
+          i++;
+        }
+        tokens.push({ cls: 'str', text: line.slice(start, i) });
+        continue;
+      }
+
+      // Key before '='
+      if (/[a-zA-Z0-9_-]/.test(ch)) {
+        const slice = line.slice(i);
+        const keyMatch = slice.match(/^([a-zA-Z0-9_.-]+)(\s*=)/);
+        if (keyMatch) {
+          tokens.push({ cls: 'fn', text: keyMatch[1] });
+          tokens.push({ cls: 'op', text: keyMatch[2] });
+          i += keyMatch[0].length;
+          continue;
+        }
+        const boolMatch = slice.match(/^(?:true|false)\b/);
+        if (boolMatch) {
+          tokens.push({ cls: 'kw', text: boolMatch[0] });
+          i += boolMatch[0].length;
+          continue;
+        }
+        const numMatch = slice.match(/^\d[\d_]*(?:\.\d[\d_]*)?/);
+        if (numMatch) {
+          tokens.push({ cls: 'num', text: numMatch[0] });
+          i += numMatch[0].length;
+          continue;
+        }
+      }
+
+      tokens.push({ cls: '', text: ch });
+      i++;
+    }
+
+    if (lineIdx < lines.length - 1) {
+      tokens.push({ cls: '', text: '\n' });
+    }
+  });
+
+  return tokens;
+}
+
+function tokenizeBash(code) {
+  const tokens = [];
+  const lines = code.split('\n');
+
+  lines.forEach((line, lineIdx) => {
+    let i = 0;
+    const len = line.length;
+
+    // Leading shell prompt `$ `
+    const promptMatch = line.match(/^(\s*)(\$ )/);
+    if (promptMatch) {
+      if (promptMatch[1]) tokens.push({ cls: '', text: promptMatch[1] });
+      tokens.push({ cls: 'prompt', text: promptMatch[2] });
+      i = promptMatch[0].length;
+    }
+
+    while (i < len) {
+      const ch = line[i];
+
+      if (ch === '#' && (i === 0 || /\s/.test(line[i - 1]))) {
+        tokens.push({ cls: 'comment', text: line.slice(i) });
+        break;
+      }
+
+      if (ch === '"' || ch === "'") {
+        const start = i;
+        i++;
+        while (i < len) {
+          if (ch === '"' && line[i] === '\\') {
+            i += 2;
+            continue;
+          }
+          if (line[i] === ch) {
+            i++;
+            break;
+          }
+          i++;
+        }
+        tokens.push({ cls: 'str', text: line.slice(start, i) });
+        continue;
+      }
+
+      // Env var $VAR or ${VAR}
+      if (ch === '$') {
+        const varMatch = line.slice(i).match(/^\$(?:\{[a-zA-Z_][a-zA-Z0-9_]*\}|[a-zA-Z_][a-zA-Z0-9_]*)/);
+        if (varMatch) {
+          tokens.push({ cls: 'lifetime', text: varMatch[0] });
+          i += varMatch[0].length;
+          continue;
+        }
+      }
+
+      // Flags --release, -i
+      if (ch === '-' && (i === 0 || /\s/.test(line[i - 1]))) {
+        const flagMatch = line.slice(i).match(/^--?[a-zA-Z0-9_-]+/);
+        if (flagMatch) {
+          tokens.push({ cls: 'attr', text: flagMatch[0] });
+          i += flagMatch[0].length;
+          continue;
+        }
+      }
+
+      // Commands / words
+      if (/[a-zA-Z0-9_./-]/.test(ch)) {
+        const start = i;
+        while (i < len && /[a-zA-Z0-9_.-]/.test(line[i])) i++;
+        const word = line.slice(start, i);
+        if (BASH_COMMANDS.has(word)) {
+          tokens.push({ cls: 'kw', text: word });
+        } else {
+          tokens.push({ cls: '', text: word });
+        }
+        continue;
+      }
+
+      // Pipes & redirection
+      const opMatch = line.slice(i).match(/^(?:&&|\|\||>>|[|><;])/);
+      if (opMatch) {
+        tokens.push({ cls: 'op', text: opMatch[0] });
+        i += opMatch[0].length;
+        continue;
+      }
+
+      tokens.push({ cls: '', text: ch });
+      i++;
+    }
+
+    if (lineIdx < lines.length - 1) {
+      tokens.push({ cls: '', text: '\n' });
+    }
+  });
+
+  return tokens;
+}
+
+function tokenize(code, lang) {
+  const norm = normalizeLang(lang);
+  if (norm === 'rust') return tokenizeRust(code);
+  if (norm === 'python') return tokenizePython(code);
+  if (norm === 'toml') return tokenizeToml(code);
+  if (norm === 'bash') return tokenizeBash(code);
+  return [{ cls: '', text: String(code || '') }];
+}
+
+/**
+ * Highlight code into an HTML string (preserving newlines).
+ */
+function highlightCode(code, lang) {
+  const tokens = tokenize(code, lang);
+  return tokens.map((t) => wrap(t.cls, t.text)).join('');
+}
+
+/**
+ * Highlight code split into per-line HTML rows for crisp line-number gutters
+ * and optional emphasized lines.
+ */
+function highlightCodeByLines(code, lang, highlightLines = []) {
+  const tokens = tokenize(String(code || '').replace(/\n$/, ''), lang);
+  const hlSet = new Set(highlightLines);
+  const lines = [[]];
+
+  for (const tok of tokens) {
+    if (!tok.text.includes('\n')) {
+      lines[lines.length - 1].push(wrap(tok.cls, tok.text));
+    } else {
+      const parts = tok.text.split('\n');
+      parts.forEach((part, idx) => {
+        if (part.length > 0) {
+          lines[lines.length - 1].push(wrap(tok.cls, part));
+        }
+        if (idx < parts.length - 1) {
+          lines.push([]);
+        }
+      });
+    }
+  }
+
+  return lines
+    .map((parts, idx) => {
+      const lineNo = idx + 1;
+      const isHighlighted = hlSet.has(lineNo);
+      const inner = parts.length > 0 ? parts.join('') : ' ';
+      return `<div class="code-line${isHighlighted ? ' is-highlighted' : ''}"><span class="line-no" aria-hidden="true">${lineNo}</span><span class="line-text">${inner}</span></div>`;
+    })
+    .join('');
+}
+
+
+const TRACKS = [
+  {
+    id: 'basics',
+    name: '기초',
+    fullTitle: 'Track 1 · 기초 — Python에서 Rust로 갈아타기',
+    description:
+      'rustup·Cargo 개발 환경 구축부터 정적 타입, 표현식, Rust의 심장인 소유권(Ownership)·대여(Borrowing), struct/enum/match까지 익힙니다.'
+  },
+  {
+    id: 'intermediate',
+    name: '중급',
+    fullTitle: 'Track 2 · 중급 — Rust답게 설계하고 추상화하기',
+    description:
+      '예외 대신 Option/Result 에러 처리, 컬렉션·제네릭·Trait 추상화, Zero-cost 이터레이터와 라이프타임, 모듈 및 단위 테스트를 마스터합니다.'
+  },
+  {
+    id: 'practical',
+    name: '실전',
+    fullTitle: 'Track 3 · 실전 — 동시성, 성능, 그리고 Python 생태계 연결',
+    description:
+      '스마트 포인터, GIL 없는 진짜 멀티스레딩과 async/await, serde JSON 직렬화, PyO3로 Python 병목을 Rust로 가속하는 실전 패턴을 다룹니다.'
+  }
+];
+
+const BASICS_ITEMS = [
+  {
+    id: '01-setup',
+    track: 'basics',
+    type: 'lesson',
+    number: '01',
+    title: '설치와 첫 실행: rustup과 Cargo 생태계',
+    shortTitle: '01. 설치와 첫 실행 (Cargo)',
+    duration: '15분',
+    tags: ['rustup', 'cargo', 'Cargo.toml', 'clippy', 'rust-analyzer'],
+    summary:
+      '파이썬에서 pyenv + uv/poetry + ruff + pytest로 흩어져 있던 도구가 Rust에서는 rustup과 cargo로 깔끔하게 통합되어 있습니다. 설치부터 첫 바이너리 빌드·실행까지 한 번에 끝냅니다.',
+    sections: [
+      {
+        heading: '1. Python 생태계와 Rust 툴체인 1:1 대응',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬 중급자라면 가상환경(<code>venv</code>), 패키지 관리자(<code>pip</code>/<code>uv</code>/<code>poetry</code>), 포매터(<code>black</code>/<code>ruff</code>), 테스트 러너(<code>pytest</code>)를 조합해 써보셨을 겁니다. Rust는 이 워크플로우 전체를 공식 툴체인 하나로 제공합니다.'
+          },
+          {
+            kind: 'table',
+            headers: ['역할', 'Python 생태계', 'Rust 공식 도구'],
+            rows: [
+              ['버전 / 툴체인 관리', '<code>pyenv</code>, <code>uv python</code>', '<code>rustup</code>'],
+              ['프로젝트·패키지·빌드', '<code>pip</code> / <code>poetry</code> / <code>uv</code>', '<code>cargo</code>'],
+              ['설정 파일', '<code>pyproject.toml</code>', '<code>Cargo.toml</code> + <code>Cargo.lock</code>'],
+              ['패키지 저장소', 'PyPI', '<code>crates.io</code>'],
+              ['린터 & 포매터', '<code>ruff</code> / <code>black</code> / <code>mypy</code>', '<code>cargo clippy</code> & <code>cargo fmt</code>'],
+              ['단위 테스트', '<code>pytest</code>', '<code>cargo test</code> (내장)'],
+              ['에디터 언어 서버', 'Pylance / Pyright', '<code>rust-analyzer</code> (VS Code 필수 확장)']
+            ]
+          }
+        ]
+      },
+      {
+        heading: '2. rustup으로 Rust 설치하기',
+        blocks: [
+          {
+            kind: 'p',
+            html: 'macOS와 Linux에서는 아래 한 줄로 <code>rustc</code>(컴파일러), <code>cargo</code>(빌드 도구), <code>rustfmt</code>, <code>clippy</code>가 모두 설치됩니다. Windows 사용자는 <a href="https://rustup.rs" target="_blank" rel="noopener">rustup.rs</a>에서 <code>rustup-init.exe</code>를 받아 실행하세요 (MSVC C++ 빌드 도구가 함께 필요합니다).'
+          },
+          {
+            kind: 'code',
+            lang: 'bash',
+            filename: 'Terminal (macOS / Linux)',
+            code: `# 1. rustup 공식 설치 스크립트 실행 (기본 옵션 1 선택)
+$ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# 2. 셸 환경변수 반영 후 버전 확인
+$ source "$HOME/.cargo/env"
+$ rustc --version
+$ cargo --version`,
+            output: `rustc 1.85.0 (4d91de4e4 2025-02-17)
+cargo 1.85.0 (d73d2caf9 2024-12-31)`
+          },
+          {
+            kind: 'callout',
+            variant: 'tip',
+            title: 'VS Code 추천 세팅',
+            html: 'VS Code에서 <strong>rust-analyzer</strong> 확장만 설치하면 타입 추론 인레이 힌트(Inlay Hints), 자동 <code>use</code> 임포트, 컴파일 에러 실시간 밑줄 표시가 즉시 활성화됩니다. Rust는 정적 타입 언어이므로 IDE 피드백을 켜고 학습하는 것이 훨씬 빠릅니다.'
+          }
+        ]
+      },
+      {
+        heading: '3. 첫 프로젝트 생성 및 Cargo 핵심 명령어',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬처럼 단일 <code>.py</code> 파일을 바로 실행할 수도 있지만(<code>rustc main.rs</code>), 실무에서는 거의 항상 <code>cargo new</code>로 프로젝트를 만들고 Cargo 명령으로 작업합니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'bash',
+            filename: 'Terminal',
+            code: `$ cargo new hello_rust
+$ cd hello_rust
+$ ls -la`,
+            output: `Cargo.toml   # 프로젝트 메타데이터 & 의존성 (pyproject.toml 역할)
+src/
+└── main.rs  # 진입점 소스 파일`
+          },
+          {
+            kind: 'code',
+            lang: 'toml',
+            filename: 'Cargo.toml',
+            code: `[package]
+name = "hello_rust"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# 추후 cargo add serde --features derive 처럼 크레이트를 추가합니다`
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/main.rs',
+            verifiable: true,
+            code: `fn main() {
+    let language = "Rust";
+    let year = 2026;
+    println!("Hello, {}! ({}년 첫 빌드 성공)", language, year);
+}`,
+            output: `Hello, Rust! (2026년 첫 빌드 성공)`
+          },
+          {
+            kind: 'p',
+            html: '<code>println!</code> 끝에 붙은 느낌표(<code>!</code>)는 일반 함수가 아니라 <strong>매크로(Macro)</strong>임을 뜻합니다. 컴파일 타임에 포맷 문자열 <code>{}</code>의 개수와 타입을 검사해 주기 때문에, 파이썬 <code>f-string</code>이나 <code>.format()</code>에서 런타임에 터질 오타를 실행 전에 잡아냅니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'bash',
+            filename: '매일 쓰는 Cargo 5대 명령어',
+            code: `$ cargo check            # 바이너리 생성 없이 타입/문법만 초고속 검사 (가장 자주 씀!)
+$ cargo run              # 디버그 빌드 후 즉시 실행
+$ cargo build --release  # 최적화(O3)된 배포용 바이너리 생성 (target/release/)
+$ cargo clippy           # 파이썬 ruff처럼 관용적이지 않은 코드를 지적
+$ cargo fmt              # 공식 스타일로 자동 포매팅`
+          },
+          {
+            kind: 'callout',
+            variant: 'python',
+            title: 'Python 개발자를 위한 핵심 팁: 디버그 vs 릴리스 속도',
+            html: '<code>cargo run</code>은 디버그 모드(최적화 꺼짐, 정수 오버플로 검사 켜짐)로 실행됩니다. 벤치마크로 Python과 속도를 비교할 때는 반드시 <code>cargo run --release</code>를 사용하세요. 보통 10배~50배 이상 속도 차이가 납니다.'
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: 'Rust 프로젝트 작업 중 바이너리 파일을 만들지 않고 타입 오류와 문법만 가장 빠르게 검사하고 싶을 때 사용하는 명령어는?',
+      options: [
+        'cargo build --release',
+        'cargo check',
+        'rustc --fast src/main.rs',
+        'cargo fmt --check'
+      ],
+      correctIndex: 1,
+      explanation:
+        'cargo check는 코드 생성(LLVM 백엔드) 단계를 생략하고 타입·소유권 검사만 수행하므로 개발 중 피드백 루프가 가장 빠릅니다.'
+    }
+  },
+
+  {
+    id: '02-basics-syntax',
+    track: 'basics',
+    type: 'lesson',
+    number: '02',
+    title: '변수, 정적 타입, 표현식과 제어 흐름',
+    shortTitle: '02. 변수·타입·표현식',
+    duration: '20분',
+    tags: ['let mut', 'shadowing', 'types', 'expression', 'for', 'slice'],
+    summary:
+      'Rust의 기본 불변성(let), 정적 타입 추론, 세미콜론 하나로 달라지는 표현식(Expression) 중심 문법, 그리고 제어 흐름을 파이썬과 비교해 익힙니다.',
+    sections: [
+      {
+        heading: '1. 기본이 불변(Immutable)인 변수와 Shadowing',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬에서는 모든 변수가 기본적으로 재할당 가능합니다. 반면 Rust는 <strong>기본이 불변(<code>let</code>)</strong>이며, 값을 바꿀 의도가 있을 때만 명시적으로 <code>let mut</code>를 붙입니다. 코드만 읽어도 어떤 상태가 변하는지 한눈에 드러납니다.'
+          },
+          {
+            kind: 'compare',
+            title: '불변성, 가변성, 그리고 Shadowing',
+            python: `# 파이썬은 모든 변수가 기본적으로 가변(재바인딩 가능)
+count = 10
+count += 1
+
+# 같은 이름으로 다른 타입을 덮어쓸 수도 있음
+raw = "42"
+raw = int(raw)  # 동적 타이핑으로 런타임에 타입 변경`,
+            rust: `fn main() {
+    let x = 10;          // 불변 (x = 11; -> 컴파일 에러!)
+    let mut count = 10;  // 가변 명시
+    count += 1;
+
+    // Shadowing: let을 다시 써서 새 변수로 가림 (타입 변경 가능!)
+    let raw = "42";
+    let raw: i32 = raw.parse().expect("숫자 변환 실패");
+    println!("x={}, count={}, raw={}", x, count, raw);
+}`,
+            verifiableRust: true,
+            note: 'let mut은 같은 타입 안에서 값을 수정할 때, Shadowing(let 재선언)은 입력값을 파싱·변환해 불변으로 고정할 때 자주 씁니다.'
+          }
+        ]
+      },
+      {
+        heading: '2. 스칼라·복합 타입과 타입 추론',
+        blocks: [
+          {
+            kind: 'p',
+            html: 'Rust는 <strong>강한 정적 타입</strong>이지만 컴파일러의 타입 추론이 매우 뛰어나서, 지역 변수에는 파이썬처럼 타입 어노테이션을 생략하는 경우가 많습니다. 단, <strong>함수 매개변수와 반환 타입에는 반드시 타입을 명시</strong>해야 합니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/types_demo.rs',
+            verifiable: true,
+            code: `fn main() {
+    // 정수: i8..i128, u8..u128, 인덱스용 usize (기본 추론: i32)
+    let port: u16 = 8080;
+    let big_num = 1_000_000_u64; // 밑줄로 자리수 구분 가능
+
+    // 실수(f64 기본), 불리언, 유니코드 스칼라 char(4바이트, 작은따옴표!)
+    let pi: f64 = 3.14159;
+    let active = true;
+    let emoji: char = '🦀';
+
+    // 튜플 (고정 길이, 서로 다른 타입 가능 — 파이썬과 유사)
+    let point: (i32, f64, &str) = (10, 20.5, "origin");
+    let (px, py, label) = point; // 구조 분해(destructuring)
+
+    // 고정 길이 배열 [T; N] (스택 할당) vs 가변 길이 Vec<T> (힙 할당)
+    let fixed: [i32; 3] = [10, 20, 30];
+    let slice: &[i32] = &fixed[0..2]; // 슬라이스 참조
+
+    println!("{port} {big_num} {pi} {active} {emoji} -> ({px},{py}) {label}, slice={slice:?}");
+}`,
+            output: `8080 1000000 3.14159 true 🦀 -> (10,20.5) origin, slice=[10, 20]`
+          },
+          {
+            kind: 'callout',
+            variant: 'warn',
+            title: '작은따옴표 vs 큰따옴표 & 암시적 형변환 금지',
+            html: '파이썬과 달리 Rust에서 <code>\'a\'</code>는 단일 문자(<code>char</code>), <code>"a"</code>는 문자열(<code>&str</code>)입니다. 또한 <code>i32 + f64</code> 같은 묵시적 형변환은 허용되지 않으므로 <code>(x as f64) + y</code>처럼 명시적으로 변환해야 합니다.'
+          }
+        ]
+      },
+      {
+        heading: '3. 표현식(Expression) 중심 언어와 세미콜론의 의미',
+        blocks: [
+          {
+            kind: 'p',
+            html: 'Rust는 거의 모든 블록(<code>{ ... }</code>, <code>if</code>, <code>match</code>)이 <strong>값을 반환하는 표현식</strong>입니다. 블록의 마지막 줄에 <strong>세미콜론(<code>;</code>)을 붙이지 않으면</strong> 그 값이 그대로 반환됩니다. 세미콜론을 붙이면 문장(Statement)이 되어 빈 튜플 <code>()</code>(Python의 <code>None</code>과 유사한 Unit 타입)를 반환합니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/expressions.rs',
+            verifiable: true,
+            highlightLines: [3, 9, 13],
+            code: `fn classify_score(score: u32) -> &'static str {
+    // if 자체가 표현식이므로 변수에 바로 대입 가능 (삼항 연산자 대체)
+    let grade = if score >= 90 {
+        "A"
+    } else if score >= 80 {
+        "B"
+    } else {
+        "C"
+    };
+    grade // 세미콜론 없음 => 암시적 return!
+}
+
+fn sum_evens(limit: i32) -> i32 {
+    let mut total = 0;
+    for n in 1..=limit { // 1..=limit은 양 끝 포함 (Python range(1, limit + 1))
+        if n % 2 == 0 {
+            total += n;
+        }
+    }
+    total
+}
+
+fn main() {
+    println!("점수 88 => {}", classify_score(88));
+    println!("1..=10 짝수 합 => {}", sum_evens(10));
+}`,
+            output: `점수 88 => B
+1..=10 짝수 합 => 30`
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: '다음 함수는 컴파일될까요?',
+      lang: 'rust',
+      code: `fn double(n: i32) -> i32 {
+    n * 2;
+}`,
+      options: [
+        '정상 컴파일되고 n * 2 값을 반환한다.',
+        '컴파일 에러: 세미콜론 때문에 표현식이 문장이 되어 ()를 반환하므로 i32와 타입 불일치.',
+        '런타임에 None을 반환한다.',
+        'mut 키워드가 없어서 컴파일 에러가 난다.'
+      ],
+      correctIndex: 1,
+      explanation:
+        '마지막 줄 n * 2 뒤에 세미콜론(;)이 붙으면 반환값이 Unit 타입 ()이 됩니다. 세미콜론을 제거해 `n * 2`로 쓰거나 `return n * 2;`로 명시해야 합니다.'
+    }
+  },
+
+  {
+    id: '03-ownership',
+    track: 'basics',
+    type: 'lesson',
+    number: '03',
+    title: '소유권(Ownership), 이동(Move), 대여(Borrowing)',
+    shortTitle: '03. 소유권·이동·대여',
+    duration: '30분',
+    tags: ['ownership', 'move', 'borrowing', 'String', '&str', 'E0382'],
+    summary:
+      '파이썬 개발자가 Rust에서 가장 먼저 부딪히는 관문이자, Rust가 GC 없이 메모리 안전성과 C/C++급 성능을 동시에 달성하는 핵심 원리입니다.',
+    sections: [
+      {
+        heading: '1. Python GC vs Rust 소유권 3원칙',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬은 모든 객체에 참조 카운트(Reference Count)와 가비지 컬렉터(GC)를 두고 런타임에 메모리를 회수합니다. Rust는 런타임 GC 대신 <strong>컴파일 타임에 소유권 규칙 3가지</strong>를 검사하여 스코프가 끝나는 지점에 자동으로 메모리 해제(<code>Drop</code>) 코드를 삽입합니다. 파이썬의 <code>with open(...) as f:</code>가 <strong>모든 변수에 자동으로 적용된다</strong>고 생각하면 이해가 빠릅니다.'
+          },
+          {
+            kind: 'ul',
+            items: [
+              '<strong>규칙 1</strong>: Rust의 모든 값은 정확히 하나의 <strong>소유자(Owner)</strong> 변수를 가진다.',
+              '<strong>규칙 2</strong>: 소유자가 스코프(<code>{ ... }</code>)를 벗어나면 값은 즉시 해제(<code>drop</code>)된다.',
+              '<strong>규칙 3</strong>: 힙 데이터(<code>String</code>, <code>Vec</code> 등)를 다른 변수에 대입하거나 함수로 넘기면 소유권이 <strong>이동(Move)</strong>되며, 기존 변수는 더 이상 쓸 수 없다.'
+            ]
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: '컴파일 에러 예시: E0382 (Use of moved value)',
+            verifiable: false,
+            highlightLines: [3, 4],
+            code: `fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;          // 힙 포인터 소유권이 s1 -> s2로 이동(Move)!
+    println!("{s1}");     // ❌ 컴파일 에러! s1은 이미 무효화됨
+}`,
+            errorOutput: `error[E0382]: borrow of moved value: \`s1\`
+ --> src/main.rs:4:15
+  |
+2 |     let s1 = String::from("hello");
+  |         -- move occurs because \`s1\` has type \`String\`, which does not implement the \`Copy\` trait
+3 |     let s2 = s1;
+  |              -- value moved here
+4 |     println!("{s1}");
+  |               ^^^^ value borrowed here after move
+  |
+help: consider cloning the value if the performance cost is acceptable:
+  |
+3 |     let s2 = s1.clone();`
+          },
+          {
+            kind: 'callout',
+            variant: 'python',
+            title: '왜 숫자(i32)는 Move되지 않을까?',
+            html: '<code>i32</code>, <code>f64</code>, <code>bool</code>, <code>char</code>처럼 스택에 고정 크기로 올라가는 단순 타입은 <code>Copy</code> 트레이트를 구현하고 있어 대입 시 값 전체가 저렴하게 복사됩니다. 반면 힙 메모리를 관리하는 <code>String</code>, <code>Vec&lt;T&gt;</code>, <code>HashMap</code>은 이중 해제(Double Free)를 막기 위해 기본적으로 Move됩니다.'
+          }
+        ]
+      },
+      {
+        heading: '2. 대여(Borrowing): 소유권을 넘기지 않고 빌려 쓰기',
+        blocks: [
+          {
+            kind: 'p',
+            html: '매번 <code>.clone()</code>으로 깊은 복사를 하면 느려집니다. 대신 참조(<code>&T</code>, <code>&mut T</code>)를 사용해 소유권을 유지한 채 잠시 빌려줄 수 있습니다. 대여 규칙은 데이터베이스의 <strong>Read-Write Lock</strong>과 똑같습니다.'
+          },
+          {
+            kind: 'ul',
+            items: [
+              '<strong>불변 참조(<code>&T</code>)</strong>: 읽기 전용. 동시에 <strong>여러 개</strong> 존재 가능.',
+              '<strong>가변 참조(<code>&mut T</code>)</strong>: 쓰기 가능. 같은 스코프에서 <strong>오직 하나만</strong> 존재 가능(불변 참조와도 공존 불가).',
+              '참조는 항상 유효한 데이터를 가리켜야 한다(Dangling Pointer 원천 차단).'
+            ]
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/borrowing.rs',
+            verifiable: true,
+            code: `// 불변 참조(&str): 읽기만 하므로 소유권을 가져가지 않음
+fn byte_len(text: &str) -> usize {
+    text.len()
+}
+
+// 가변 참조(&mut String): 원본 문자열을 제자리에서 수정
+fn append_tag(text: &mut String, tag: &str) {
+    text.push_str(" [");
+    text.push_str(tag);
+    text.push(']');
+}
+
+fn main() {
+    let mut title = String::from("Rust 소유권 입문");
+
+    // 1. 불변 대여 여러 개 OK
+    let r1 = &title;
+    let r2 = &title;
+    println!("읽기: '{}' / 길이: {} bytes", r1, byte_len(r2));
+    // (NLL: r1, r2는 이 줄 이후 사용되지 않으므로 대여 종료!)
+
+    // 2. 가변 대여 OK
+    append_tag(&mut title, "v1");
+    println!("수정 후: {}", title);
+}`,
+            output: `읽기: 'Rust 소유권 입문' / 길이: 24 bytes
+수정 후: Rust 소유권 입문 [v1]`
+          }
+        ]
+      },
+      {
+        heading: '3. String vs &str: 언제 무엇을 쓸까?',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬에는 <code>str</code> 하나뿐이지만 Rust에는 대표적으로 <code>String</code>과 <code>&str</code> 두 가지가 있습니다. 이 차이를 초기에 잡으면 절반은 성공입니다.'
+          },
+          {
+            kind: 'table',
+            headers: ['구분', 'String', '&str (문자열 슬라이스)'],
+            rows: [
+              ['소유권', '힙 메모리를 직접 <strong>소유</strong>함 (수정·확장 가능)', '어딘가에 있는 UTF-8 바이트를 <strong>빌려 봄</strong> (읽기 전용 뷰)'],
+              ['메모리 구조', '포인터 + 길이(len) + 용량(capacity)', '포인터 + 길이(len)'],
+              ['주로 쓰는 곳', '구조체 필드, 파일/네트워크에서 새로 읽은 문자열 반환', '<strong>함수 매개변수</strong> (<code>String</code>과 문자열 리터럴 모두 수용!)']
+            ]
+          },
+          {
+            kind: 'callout',
+            variant: 'tip',
+            title: '실무 황금률',
+            html: '읽기 전용 문자열을 받는 함수 파라미터는 <code>&String</code> 대신 항상 <code>&str</code>로 선언하세요. <code>&String</code>은 자동 역참조 강제(Deref Coercion) 덕분에 <code>&str</code> 자리에 그대로 넘길 수 있고, 문자열 리터럴 <code>"hello"</code>도 추가 할당 없이 바로 넘길 수 있습니다.'
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: '다음 코드가 컴파일 에러를 일으키는 정확한 이유는?',
+      lang: 'rust',
+      code: `let mut nums = vec![1, 2, 3];
+let first = &nums[0];
+nums.push(4);
+println!("{}", first);`,
+      options: [
+        'vec! 매크로는 불변 벡터만 생성하기 때문에',
+        '불변 참조(first)가 살아있는 상태에서 nums.push(4)가 가변 대여를 시도했기 때문에 (재할당 시 first가 무효화될 위험 차단)',
+        'println!이 정수 참조를 출력할 수 없기 때문에',
+        'nums[0]이 Option을 반환하기 때문에'
+      ],
+      correctIndex: 1,
+      explanation:
+        'nums.push(4)는 벡터 용량이 부족하면 힙 메모리를 새 주소로 재할당합니다. 그러면 기존 first 참조가 해제된 메모리를 가리키는 댕글링 포인터가 되므로, Borrow Checker가 컴파일 타임에 이를 원천 차단합니다.'
+    }
+  },
+
+  {
+    id: '04-structs-enums',
+    track: 'basics',
+    type: 'lesson',
+    number: '04',
+    title: '구조체(struct), 열거형(enum) & 패턴 매칭(match)',
+    shortTitle: '04. struct · enum · match',
+    duration: '25분',
+    tags: ['struct', 'impl', 'enum', 'match', 'if let', 'ADT'],
+    summary:
+      'Rust에는 클래스 상속이 없습니다. 대신 struct + impl로 데이터와 동작을 묶고, 데이터를 품는 강력한 enum과 완전한 match 분기로 버그 없는 상태 모델을 만듭니다.',
+    sections: [
+      {
+        heading: '1. struct + impl vs Python @dataclass',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬의 <code>@dataclass</code>에 메서드를 붙인 형태가 Rust의 <code>struct</code> + <code>impl</code> 블록과 거의 일치합니다. 메서드의 첫 매개변수로 <code>&self</code>(읽기), <code>&mut self</code>(수정), <code>self</code>(소유권 소비)를 명시하는 점이 파이썬의 <code>self</code>보다 훨씬 명확합니다.'
+          },
+          {
+            kind: 'compare',
+            title: 'Python dataclass vs Rust struct + impl',
+            python: `from dataclasses import dataclass
+
+@dataclass
+class User:
+    name: str
+    credits: int = 0
+
+    def add_credits(self, amount: int) -> None:
+        self.credits += amount
+
+    def summary(self) -> str:
+        return f"{self.name}: {self.credits}pt"`,
+            rust: `#[derive(Debug)]
+struct User {
+    name: String,
+    credits: u32,
+}
+
+impl User {
+    // 연관 함수 (Python의 @classmethod / 생성자 역할)
+    fn new(name: impl Into<String>) -> Self {
+        Self { name: name.into(), credits: 0 }
+    }
+
+    fn add_credits(&mut self, amount: u32) {
+        self.credits += amount;
+    }
+
+    fn summary(&self) -> String {
+        format!("{}: {}pt", self.name, self.credits)
+    }
+}
+
+fn main() {
+    let mut u = User::new("Ada");
+    u.add_credits(120);
+    println!("{}", u.summary());
+}`,
+            verifiableRust: true,
+            note: '#[derive(Debug)] 매크로를 붙이면 파이썬 dataclass의 __repr__처럼 {:?} 포맷으로 구조체를 바로 출력할 수 있습니다.'
+          }
+        ]
+      },
+      {
+        heading: '2. 데이터를 품는 Enum (Algebraic Data Types) & match',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬의 <code>enum.Enum</code>은 단순 상수 집합이지만, Rust의 <code>enum</code>은 <strong>각 배리언트(Variant)마다 서로 다른 타입의 데이터를 직접 담을 수 있는 태그드 유니온(Tagged Union)</strong>입니다. 여기에 <code>match</code>를 결합하면 모든 경우의 수를 빠짐없이 처리했는지 컴파일러가 보증합니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/enum_match.rs',
+            verifiable: true,
+            code: `#[derive(Debug)]
+enum ApiEvent {
+    Connected,
+    Message { user: String, body: String },
+    RateLimited(u64), // 대기 시간(초)
+    Disconnected(String),
+}
+
+fn handle(event: &ApiEvent) -> String {
+    match event {
+        ApiEvent::Connected => "세션 연결됨".to_string(),
+        ApiEvent::Message { user, body } => format!("[{user}] {body}"),
+        ApiEvent::RateLimited(secs) if *secs > 60 => {
+            format!("장기 제한: {secs}초 후 재시도")
+        }
+        ApiEvent::RateLimited(secs) => format!("{secs}초 대기 필요"),
+        ApiEvent::Disconnected(reason) => format!("연결 종료: {reason}"),
+    }
+}
+
+fn main() {
+    let events = vec![
+        ApiEvent::Connected,
+        ApiEvent::Message {
+            user: "py_dev".into(),
+            body: "Rust enum 정말 강력하네요!".into(),
+        },
+        ApiEvent::RateLimited(90),
+        ApiEvent::Disconnected("idle timeout".into()),
+    ];
+
+    for ev in &events {
+        println!("{}", handle(ev));
+    }
+
+    // 한 가지 패턴만 관심 있을 때는 if let 사용
+    if let ApiEvent::RateLimited(sec) = events[2] {
+        println!("백오프 타이머 설정: {sec}s");
+    }
+}`,
+            output: `세션 연결됨
+[py_dev] Rust enum 정말 강력하네요!
+장기 제한: 90초 후 재시도
+연결 종료: idle timeout
+백오프 타이머 설정: 90s`
+          },
+          {
+            kind: 'callout',
+            variant: 'tip',
+            title: '불가능한 상태를 타입으로 원천 차단하기',
+            html: '파이썬에서 <code>status: str</code>, <code>error_msg: Optional[str]</code>, <code>retry_after: Optional[int]</code>를 한 클래스에 몰아넣으면 <code>status="ok"</code>인데 <code>error_msg</code>가 차 있는 모순 상태가 생깁니다. Rust에서는 <code>enum</code>으로 각 상태에 필요한 데이터만 묶어 모순 자체를 컴파일 불가능하게 설계합니다.'
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: 'ApiEvent enum에 새 배리언트 `Timeout`을 추가했는데, 기존 match 블록에 `Timeout` 분기를 추가하지 않으면 어떻게 될까요?',
+      options: [
+        '런타임에 None을 반환하고 넘어간다.',
+        '와일드카드(_)가 없는 한 컴파일 에러가 발생하여 누락된 분기를 즉시 알려준다.',
+        '경고(warning)만 출력하고 빌드된다.',
+        '패닉(panic!)으로 프로그램이 종료된다.'
+      ],
+      correctIndex: 1,
+      explanation:
+        'Rust의 match는 완전성 검사(Exhaustiveness Checking)를 수행합니다. 덕분에 리팩토링 중 새 상태를 추가할 때 처리가 누락된 모든 코드를 컴파일러가 100% 찾아줍니다.'
+    }
+  },
+
+  {
+    id: 'project-01-todo',
+    track: 'basics',
+    type: 'project',
+    number: 'P1',
+    title: '미니 프로젝트 1: CLI 인터랙티브 할 일(Todo) 관리자',
+    shortTitle: '🛠 P1. CLI Todo 관리자',
+    duration: '40분',
+    tags: ['미니프로젝트', '기초', 'CLI', 'enum', 'Vec', '소유권', 'std::io'],
+    summary:
+      '기초 트랙에서 배운 Cargo, String/&str, 소유권·대여, struct/enum/match를 총동원해 터미널에서 명령어를 입력받아 작업을 관리하는 인터랙티브 CLI 앱을 직접 완성합니다.',
+    concepts: ['struct + impl', 'enum Command 파싱', 'match 완전성 분기', 'Vec<Task> 가변 대여', 'std::io stdin 처리'],
+    requirements: [
+      'Task 구조체 정의: id(usize), title(String), done(bool) 필드와 완료 상태 포맷 메서드 구현',
+      'Command 열거형 정의: Add(String), List, Done(usize), Remove(usize), Help, Quit 배리언트 구성',
+      '사용자 입력 한 줄(&str)을 파싱해 Option<Command> 또는 Result<Command, String>으로 변환하는 parse_command 함수 구현',
+      'TodoStore 구조체로 작업 목록(Vec<Task>)과 next_id를 소유하고 add/list/mark_done/remove 메서드 구현',
+      'REPL 루프(loop)에서 `todo> ` 프롬프트를 출력하고 quit 입력 시 깔끔하게 종료'
+    ],
+    hints: [
+      {
+        title: '힌트 1: 입력 문자열 파싱 시 split_once 활용하기',
+        html: '파이썬의 <code>line.strip().split(" ", 1)</code>은 Rust에서 <code>line.trim().split_once(\' \')</code>로 깔끔하게 대응됩니다. 첫 토큰(명령어)과 나머지 인자(제목에 공백이 포함될 수 있음)를 복사 없이 <code>&str</code> 슬라이스로 분리할 수 있습니다.',
+        lang: 'rust',
+        code: `let trimmed = input.trim();
+let (cmd, arg) = match trimmed.split_once(' ') {
+    Some((c, rest)) => (c, rest.trim()),
+    None => (trimmed, ""),
+};`
+      },
+      {
+        title: '힌트 2: ID로 작업 찾기 (iter_mut & position)',
+        html: '완료 처리는 <code>self.tasks.iter_mut().find(|t| t.id == id)</code>로 가변 참조를 얻어 <code>task.done = true</code>로 바꾸고, 삭제는 <code>self.tasks.iter().position(|t| t.id == id)</code>로 인덱스를 찾아 <code>self.tasks.remove(idx)</code>를 호출하면 안전합니다.'
+      }
+    ],
+    solutionFiles: [
+      {
+        filename: 'Cargo.toml',
+        lang: 'toml',
+        code: `[package]
+name = "cli_todo"
+version = "0.1.0"
+edition = "2021"`
+      },
+      {
+        filename: 'src/main.rs',
+        lang: 'rust',
+        verifiable: true,
+        code: `use std::io::{self, Write};
+
+#[derive(Debug)]
+struct Task {
+    id: usize,
+    title: String,
+    done: bool,
+}
+
+impl Task {
+    fn format_line(&self) -> String {
+        let mark = if self.done { "x" } else { " " };
+        format!("#{:02} [{}] {}", self.id, mark, self.title)
+    }
+}
+
+enum Command {
+    Add(String),
+    List,
+    Done(usize),
+    Remove(usize),
+    Help,
+    Quit,
+}
+
+struct TodoStore {
+    next_id: usize,
+    tasks: Vec<Task>,
+}
+
+impl TodoStore {
+    fn new() -> Self {
+        Self {
+            next_id: 1,
+            tasks: Vec::new(),
+        }
+    }
+
+    fn add(&mut self, title: String) -> usize {
+        let id = self.next_id;
+        self.next_id += 1;
+        self.tasks.push(Task {
+            id,
+            title,
+            done: false,
+        });
+        id
+    }
+
+    fn list(&self) {
+        if self.tasks.is_empty() {
+            println!("(등록된 할 일이 없습니다)");
+            return;
+        }
+        for task in &self.tasks {
+            println!("  {}", task.format_line());
+        }
+    }
+
+    fn mark_done(&mut self, id: usize) -> bool {
+        if let Some(task) = self.tasks.iter_mut().find(|t| t.id == id) {
+            task.done = true;
+            true
+        } else {
+            false
+        }
+    }
+
+    fn remove(&mut self, id: usize) -> Option<Task> {
+        let idx = self.tasks.iter().position(|t| t.id == id)?;
+        Some(self.tasks.remove(idx))
+    }
+}
+
+fn parse_command(input: &str) -> Result<Command, String> {
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        return Err("명령어를 입력하세요. (도움말: help)".to_string());
+    }
+
+    let (verb, arg) = match trimmed.split_once(' ') {
+        Some((v, rest)) => (v, rest.trim()),
+        None => (trimmed, ""),
+    };
+
+    match verb {
+        "add" => {
+            if arg.is_empty() {
+                Err("사용법: add <할 일 내용>".to_string())
+            } else {
+                Ok(Command::Add(arg.to_string()))
+            }
+        }
+        "list" | "ls" => Ok(Command::List),
+        "done" => arg
+            .parse::<usize>()
+            .map(Command::Done)
+            .map_err(|_| "사용법: done <숫자 ID>".to_string()),
+        "rm" | "remove" => arg
+            .parse::<usize>()
+            .map(Command::Remove)
+            .map_err(|_| "사용법: rm <숫자 ID>".to_string()),
+        "help" => Ok(Command::Help),
+        "quit" | "exit" => Ok(Command::Quit),
+        other => Err(format!("알 수 없는 명령어: '{other}' (help 입력)")),
+    }
+}
+
+fn print_help() {
+    println!("명령어: add <내용> | list | done <ID> | rm <ID> | help | quit");
+}
+
+fn main() {
+    let mut store = TodoStore::new();
+    let stdin = io::stdin();
+    let mut line = String::new();
+
+    println!("=== Rust CLI Todo 관리자 ===");
+    print_help();
+
+    loop {
+        print!("todo> ");
+        let _ = io::stdout().flush();
+
+        line.clear();
+        match stdin.read_line(&mut line) {
+            Ok(0) => break, // EOF (Ctrl+D)
+            Ok(_) => {}
+            Err(e) => {
+                eprintln!("입력 오류: {e}");
+                break;
+            }
+        }
+
+        match parse_command(&line) {
+            Ok(Command::Add(title)) => {
+                let id = store.add(title);
+                println!("✓ #{id:02} 항목이 추가되었습니다.");
+            }
+            Ok(Command::List) => store.list(),
+            Ok(Command::Done(id)) => {
+                if store.mark_done(id) {
+                    println!("✓ #{id:02} 완료 처리됨.");
+                } else {
+                    println!("! #{id:02} 항목을 찾을 수 없습니다.");
+                }
+            }
+            Ok(Command::Remove(id)) => match store.remove(id) {
+                Some(removed) => println!("✓ 삭제됨: {}", removed.title),
+                None => println!("! #{id:02} 항목을 찾을 수 없습니다."),
+            },
+            Ok(Command::Help) => print_help(),
+            Ok(Command::Quit) => {
+                println!("종료합니다.");
+                break;
+            }
+            Err(msg) => println!("! {msg}"),
+        }
+    }
+}`
+      }
+    ],
+    runCommand: {
+      code: `$ cargo run`,
+      output: `=== Rust CLI Todo 관리자 ===
+명령어: add <내용> | list | done <ID> | rm <ID> | help | quit
+todo> add Rust 소유권 복습하기
+✓ #01 항목이 추가되었습니다.
+todo> add minigrep 설계 초안 쓰기
+✓ #02 항목이 추가되었습니다.
+todo> done 1
+✓ #01 완료 처리됨.
+todo> list
+  #01 [x] Rust 소유권 복습하기
+  #02 [ ] minigrep 설계 초안 쓰기
+todo> quit
+종료합니다.`
+    },
+    extensions: [
+      '완료된 항목만 숨기는 `list --pending` 옵션을 추가해 보세요.',
+      '프로그램 종료 시 작업 목록을 텍스트 파일(`tasks.txt`)에 저장하고 시작 시 불러오도록 확장해 보세요 (중급 레슨 05 학습 후 도전 추천).'
+    ]
+  }
+];
+
+
+const INTERMEDIATE_ITEMS = [
+  {
+    id: '05-error-handling',
+    track: 'intermediate',
+    type: 'lesson',
+    number: '05',
+    title: '에러 처리: Option<T>, Result<T, E> 그리고 ? 연산자',
+    shortTitle: '05. Option · Result · ?',
+    duration: '25분',
+    tags: ['Option', 'Result', '? operator', 'unwrap', 'custom error', 'From'],
+    summary:
+      'Rust에는 None 참조 오류(AttributeError)도, 예측 불가능한 런타임 예외(try/except)도 없습니다. 실패 가능성을 타입 시스템에 담아 컴파일러와 함께 안전하게 전파하는 방법을 배웁니다.',
+    sections: [
+      {
+        heading: '1. None과 try/except가 사라진 자리',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬에서는 함수가 <code>None</code>을 반환할 수도 있고, 문서에 안 적힌 <code>ValueError</code>나 <code>FileNotFoundError</code>를 던질 수도 있습니다. Rust는 두 가지 표준 <code>enum</code>으로 이 불확실성을 타입 시그니처에 명시합니다.'
+          },
+          {
+            kind: 'ul',
+            items: [
+              '<code>Option&lt;T&gt;</code>: 값이 있을 수도(<code>Some(T)</code>), 없을 수도(<code>None</code>) 있음. (파이썬 <code>T | None</code>을 강제 체크)',
+              '<code>Result&lt;T, E&gt;</code>: 성공 값(<code>Ok(T)</code>) 또는 실패 이유(<code>Err(E)</code>)를 반환. (예외 대신 반환값으로 에러 전달)'
+            ]
+          },
+          {
+            kind: 'compare',
+            title: 'Python try/except vs Rust Result + ? 연산자',
+            python: `def read_port(path: str) -> int:
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read().strip()
+        return int(text)
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"설정 읽기 실패: {exc}") from exc`,
+            rust: `use std::fs;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+enum ConfigError {
+    Io(std::io::Error),
+    Parse(ParseIntError),
+}
+
+impl From<std::io::Error> for ConfigError {
+    fn from(e: std::io::Error) -> Self { Self::Io(e) }
+}
+impl From<ParseIntError> for ConfigError {
+    fn from(e: ParseIntError) -> Self { Self::Parse(e) }
+}
+
+fn read_port(path: &str) -> Result<u16, ConfigError> {
+    let text = fs::read_to_string(path)?; // 실패 시 Err(Io)로 즉시 반환!
+    let port = text.trim().parse::<u16>()?; // 실패 시 Err(Parse)로 자동 변환 후 반환!
+    Ok(port)
+}
+
+fn main() {
+    match read_port("missing_port.txt") {
+        Ok(p) => println!("포트: {p}"),
+        Err(ConfigError::Io(e)) => println!("파일 I/O 오류: {e}"),
+        Err(ConfigError::Parse(e)) => println!("포트 숫자 파싱 오류: {e}"),
+    }
+}`,
+            verifiableRust: true,
+            note: '`?` 연산자는 Result가 Ok(v)면 v를 꺼내고, Err(e)면 From 트레이트로 에러 타입을 자동 변환한 뒤 함수에서 즉시 return Err(...) 합니다.'
+          }
+        ]
+      },
+      {
+        heading: '2. 콤비네이터(.map, .and_then, .unwrap_or)와 unwrap 규칙',
+        blocks: [
+          {
+            kind: 'p',
+            html: '<code>match</code>를 매번 길게 쓰지 않아도 <code>Option</code>과 <code>Result</code>는 함수형 콤비네이터 메서드를 풍부하게 제공합니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/combinators.rs',
+            verifiable: true,
+            code: `fn parse_timeout(raw: Option<&str>) -> u64 {
+    raw.map(str::trim)                  // Option<&str>
+        .and_then(|s| s.parse().ok())   // Result -> Option 변환 후 평탄화
+        .filter(|&sec| sec > 0)         // 0 이하 제외
+        .unwrap_or(30)                  // 기본값 30초
+}
+
+fn main() {
+    assert_eq!(parse_timeout(Some(" 15 ")), 15);
+    assert_eq!(parse_timeout(Some("0")), 30);
+    assert_eq!(parse_timeout(Some("abc")), 30);
+    assert_eq!(parse_timeout(None), 30);
+    println!("모든 타임아웃 파싱 검증 완료!");
+}`,
+            output: `모든 타임아웃 파싱 검증 완료!`
+          },
+          {
+            kind: 'callout',
+            variant: 'warn',
+            title: '.unwrap() / .expect()는 언제 써도 될까?',
+            html: '<code>.unwrap()</code>은 값이 <code>None</code>/<code>Err</code>이면 프로그램을 즉시 크래시(<code>panic!</code>)시킵니다. 프로덕션 코드에서는 <code>?</code>나 <code>unwrap_or</code>를 쓰고, <code>.expect("명확한 불변식 이유")</code>는 테스트 코드나 프로토타입, 논리적으로 절대 실패할 수 없는 경우에만 제한적으로 사용하세요. 실무 앱에서는 <code>anyhow</code>(애플리케이션)와 <code>thiserror</code>(라이브러리) 크레이트가 에러 보일러플레이트를 크게 줄여줍니다.'
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: '`?` 연산자를 사용할 수 있는 함수의 조건으로 올바른 것은?',
+      options: [
+        '아무 함수에서나 사용할 수 있으며 에러 시 자동으로 panic!을 일으킨다.',
+        '반환 타입이 Result 또는 Option(호환 가능한 타입)인 함수 내부에서만 사용할 수 있다.',
+        'unsafe 블록 내부에서만 사용할 수 있다.',
+        'async 함수 내부에서만 사용할 수 있다.'
+      ],
+      correctIndex: 1,
+      explanation:
+        '`?`는 에러를 호출자에게 조기 반환(early return)하는 연산자이므로, 감싸고 있는 함수 역시 Result(또는 Option)를 반환해야 합니다. (`fn main() -> Result<(), Box<dyn std::error::Error>>`처럼 main에서도 활용 가능합니다!)'
+    }
+  },
+
+  {
+    id: '06-collections-traits',
+    track: 'intermediate',
+    type: 'lesson',
+    number: '06',
+    title: '컬렉션(Vec·HashMap), 제네릭 & 트레이트(Trait)',
+    shortTitle: '06. 컬렉션 · 제네릭 · Trait',
+    duration: '30분',
+    tags: ['Vec', 'HashMap', 'entry', 'generics', 'trait', 'impl Trait', 'dyn Trait'],
+    summary:
+      'Python의 dict/defaultdict/Counter를 대체하는 HashMap의 entry API와, 상속 대신 Rust 다형성의 핵심을 담당하는 제네릭·Trait 시스템을 이해합니다.',
+    sections: [
+      {
+        heading: '1. HashMap::entry — Python Counter & defaultdict의 Rust 버전',
+        blocks: [
+          {
+            kind: 'compare',
+            title: '단어 빈도 집계: Python Counter vs Rust HashMap::entry',
+            python: `from collections import Counter
+
+text = "rust python rust cargo python rust"
+counts = Counter(text.split())
+for word, n in counts.most_common():
+    print(f"{word}: {n}")`,
+            rust: `use std::collections::HashMap;
+
+fn main() {
+    let text = "rust python rust cargo python rust";
+    let mut counts: HashMap<&str, usize> = HashMap::new();
+
+    for word in text.split_whitespace() {
+        // 키가 없으면 0을 삽입하고, 값의 가변 참조(&mut usize)를 반환
+        *counts.entry(word).or_insert(0) += 1;
+    }
+
+    let mut pairs: Vec<(&&str, &usize)> = counts.iter().collect();
+    pairs.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
+
+    for (word, n) in pairs {
+        println!("{word}: {n}");
+    }
+}`,
+            verifiableRust: true,
+            note: 'entry API는 해시 조회를 딱 한 번만 수행하면서 조회·삽입·수정을 동시에 처리하므로, 파이썬에서 if key in d: ... else: ... 보다 간결하고 빠릅니다.'
+          }
+        ]
+      },
+      {
+        heading: '2. Trait: Python Protocol + 믹스인, 그리고 정적 vs 동적 디스패치',
+        blocks: [
+          {
+            kind: 'p',
+            html: 'Rust의 <code>trait</code>은 파이썬의 <code>typing.Protocol</code>이나 <code>ABC</code>와 비슷하지만 훨씬 강력합니다. 이미 존재하는 외부 타입에도 내가 정의한 트레이트를 구현할 수 있고, 기본 메서드 구현도 제공할 수 있습니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/traits_demo.rs',
+            verifiable: true,
+            highlightLines: [1, 21, 26],
+            code: `trait Summarizable {
+    fn headline(&self) -> String;
+
+    // 기본 구현 제공 가능
+    fn preview(&self) -> String {
+        format!("[요약] {}", self.headline())
+    }
+}
+
+struct Article { title: String, author: String }
+struct Metric { name: String, latency_ms: f64 }
+
+impl Summarizable for Article {
+    fn headline(&self) -> String {
+        format!("{} (by {})", self.title, self.author)
+    }
+}
+
+impl Summarizable for Metric {
+    fn headline(&self) -> String {
+        format!("{}: {:.1}ms", self.name, self.latency_ms)
+    }
+}
+
+// 1) 정적 디스패치 (제네릭 / impl Trait): 컴파일 시 타입별로 특수화 -> 런타임 비용 0!
+fn print_static(item: &impl Summarizable) {
+    println!("Static  => {}", item.preview());
+}
+
+// 2) 동적 디스패치 (트레이트 객체 &dyn Trait): 서로 다른 타입을 하나의 Vec에 담을 때!
+fn print_all(items: &[Box<dyn Summarizable>]) {
+    for item in items {
+        println!("Dynamic => {}", item.preview());
+    }
+}
+
+fn main() {
+    let a = Article { title: "Rust 입문".into(), author: "Kim".into() };
+    print_static(&a);
+
+    let mixed: Vec<Box<dyn Summarizable>> = vec![
+        Box::new(a),
+        Box::new(Metric { name: "api_p99".into(), latency_ms: 12.4 }),
+    ];
+    print_all(&mixed);
+}`,
+            output: `Static  => [요약] Rust 입문 (by Kim)
+Dynamic => [요약] Rust 입문 (by Kim)
+Dynamic => [요약] api_p99: 12.4ms`
+          },
+          {
+            kind: 'callout',
+            variant: 'python',
+            title: '단형화(Monomorphization)가 빠른 이유',
+            html: '파이썬은 모든 메서드 호출이 런타임 딕셔너리 조회를 거칩니다. 반면 Rust의 제네릭(<code>fn f&lt;T: Summarizable&gt;</code> 또는 <code>&amp;impl Summarizable</code>)은 컴파일 타임에 <code>Article</code>용·<code>Metric</code>용 기계어 함수를 따로 생성하고 인라이닝하므로 추상화 비용이 0입니다. 이종 컬렉션(<code>Vec&lt;Box&lt;dyn Trait&gt;&gt;</code>)이 필요할 때만 동적 디스패치를 선택합니다.'
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: '서로 다른 구조체 `Article`과 `Metric`(둘 다 `Summarizable` 구현)을 하나의 `Vec`에 함께 담으려면 어떤 타입을 써야 할까요?',
+      options: [
+        'Vec<Summarizable>',
+        'Vec<impl Summarizable>',
+        'Vec<Box<dyn Summarizable>>',
+        'Vec<&mut Summarizable>'
+      ],
+      correctIndex: 2,
+      explanation:
+        'Article과 Metric은 메모리 크기가 다르므로 Vec에 직접 넣을 수 없습니다. 힙 포인터(Box)와 가상 함수 테이블을 묶은 트레이트 객체 `Box<dyn Summarizable>`로 크기를 고정(Sized)해야 이종 컬렉션을 구성할 수 있습니다.'
+    }
+  },
+
+  {
+    id: '07-iterators-lifetimes',
+    track: 'intermediate',
+    type: 'lesson',
+    number: '07',
+    title: '클로저, 이터레이터(Iterator) & 라이프타임(\'a)',
+    shortTitle: '07. 이터레이터 & 라이프타임',
+    duration: '30분',
+    tags: ['iterator', 'closure', 'zero-cost', 'lifetime', 'elision'],
+    summary:
+      'Python의 List Comprehension보다 빠르면서도 똑같이 표현력 있는 Rust Iterator 파이프라인과, 많은 초심자가 두려워하는 라이프타임(\'a)을 실전 감각으로 명쾌하게 정리합니다.',
+    sections: [
+      {
+        heading: '1. Python Comprehension ↔ Rust Iterator 체이닝',
+        blocks: [
+          {
+            kind: 'p',
+            html: 'Rust의 이터레이터는 파이썬의 제너레이터처럼 <strong>지연 평가(Lazy)</strong>되며, <code>.collect()</code>·<code>.sum()</code> 같은 소비자를 호출하기 전까지 아무 일도 하지 않습니다. 놀라운 점은 컴파일러가 체이닝된 <code>.filter().map().sum()</code>을 손으로 짠 단일 <code>for</code> 루프와 동일한 기계어로 최적화한다는 것입니다(Zero-cost Abstraction).'
+          },
+          {
+            kind: 'compare',
+            title: '필터링 + 변환 + 집계 파이프라인',
+            python: `prices = [1200, 500, 3400, 800, 2100]
+# 1000원 이상 상품에 10% 할인을 적용한 총합
+discounted = [int(p * 0.9) for p in prices if p >= 1000]
+total = sum(discounted)`,
+            rust: `fn main() {
+    let prices = vec![1200, 500, 3400, 800, 2100];
+
+    // 중간 Vec 할당 없이 단일 루프로 최적화됨!
+    let total: i32 = prices
+        .iter()                      // &i32 빌림 (prices 소유권 유지)
+        .copied()                    // i32 값으로 복사
+        .filter(|&p| p >= 1000)      // 클로저 필터
+        .map(|p| p * 9 / 10)         // 10% 할인
+        .sum();
+
+    println!("총합: {total}원 (원본 길이 유지: {})", prices.len());
+}`,
+            verifiableRust: true,
+            note: '`.iter()`는 &T를, `.iter_mut()`은 &mut T를, `.into_iter()`는 소유권(T)을 소비하며 순회합니다.'
+          }
+        ]
+      },
+      {
+        heading: '2. 라이프타임(\'a) 완벽 감각 잡기',
+        blocks: [
+          {
+            kind: 'p',
+            html: '라이프타임 어노테이션(<code>\'a</code>)은 변수의 수명을 <strong>늘리는 기능이 아닙니다</strong>. "반환되는 참조가 입력 참조들 중 어느 것보다 오래 살지 않는다"는 <strong>관계(계약)를 컴파일러에게 알려주는 라벨</strong>입니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/lifetimes.rs',
+            verifiable: true,
+            highlightLines: [2, 11],
+            code: `// x와 y 중 어느 쪽이 반환될지 컴파일러는 본문을 보지 않고 시그니처만 검사한다.
+// => 반환 참조는 x와 y 중 '더 짧은' 수명 'a 동안만 유효함을 명시!
+fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() >= y.len() { x } else { y }
+}
+
+// 구조체가 참조를 품을 때도 구조체가 참조 대상보다 오래 살 수 없음을 표시
+struct LogExcerpt<'a> {
+    first_line: &'a str,
+}
+
+fn main() {
+    let a = String::from("rust-analyzer");
+    let b = String::from("cargo");
+    println!("더 긴 문자열: {}", longest(&a, &b));
+
+    let raw = String::from("ERROR 502 Bad Gateway\nretry=3");
+    let excerpt = LogExcerpt {
+        first_line: raw.lines().next().unwrap_or(""),
+    };
+    println!("요약: {}", excerpt.first_line);
+}`,
+            output: `더 긴 문자열: rust-analyzer
+요약: ERROR 502 Bad Gateway`
+          },
+          {
+            kind: 'callout',
+            variant: 'tip',
+            title: '실전 판단 기준: 구조체에 &str을 넣을까, String을 넣을까?',
+            html: '초중급 단계에서는 <strong>구조체 필드는 기본적으로 소유 타입(<code>String</code>, <code>Vec&lt;T&gt;</code>)으로 설계</strong>하세요. 라이프타임 전염을 피하면서 코드가 훨씬 단순해집니다. 반대로 대용량 파일 파서나 제로-카피 뷰처럼 할당 비용을 극한으로 줄여야 하는 경우에만 구조체에 <code>&amp;\'a str</code>을 도입하는 것이 Rust 실무의 정석입니다.'
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: '함수 `fn first_word(s: &str) -> &str`에는 왜 라이프타임 `\'a`를 쓰지 않아도 컴파일될까요?',
+      options: [
+        '&str은 항상 \'static 수명을 가지기 때문에',
+        '입력 참조가 하나뿐이면 출력 참조가 그 입력 참조와 같은 수명을 가진다는 라이프타임 생략 규칙(Elision Rule)이 자동 적용되기 때문에',
+        '함수가 String을 내부적으로 복사해 반환하기 때문에',
+        '라이프타임은 struct에서만 필수이기 때문에'
+      ],
+      correctIndex: 1,
+      explanation:
+        'Rust 컴파일러는 3가지 라이프타임 생략 규칙을 적용합니다. 입력 참조가 1개이거나 메서드가 &self를 받으면 출력 참조의 라이프타임을 자동으로 추론하므로, 모호한 경우(입력 참조가 2개 이상이고 출력도 참조인 경우)에만 `\'a`를 명시합니다.'
+    }
+  },
+
+  {
+    id: '08-modules-tests',
+    track: 'intermediate',
+    type: 'lesson',
+    number: '08',
+    title: '모듈 시스템, 내장 테스트 & 크레이트 생태계',
+    shortTitle: '08. 모듈 · 테스트 · 크레이트',
+    duration: '20분',
+    tags: ['mod', 'pub', 'use', 'lib.rs', 'cargo test', 'crates.io'],
+    summary:
+      '코드를 lib.rs와 main.rs로 깔끔하게 분리하는 법, pytest 없이도 강력한 내장 #[test] 프레임워크, 그리고 실무에서 꼭 알아야 할 핵심 크레이트 지도를 정리합니다.',
+    sections: [
+      {
+        heading: '1. Python 패키지 구조 vs Rust 모듈 트리',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬은 디렉터리에 <code>.py</code> 파일을 두면 바로 <code>import</code>할 수 있지만, Rust는 <strong>모듈 트리(<code>main.rs</code> 또는 <code>lib.rs</code>)에서 <code>mod 이름;</code>으로 명시적으로 선언</strong>해야 컴파일 대상에 포함됩니다. 또한 모든 항목은 기본이 비공개(private)이며 외부 공개 시 <code>pub</code>을 붙입니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'bash',
+            filename: '권장 프로젝트 레이아웃 (바이너리 + 라이브러리 분리)',
+            code: `my_cli/
+├── Cargo.toml
+├── src/
+│   ├── main.rs        # CLI 인자 파싱 & run() 호출만 담당 (얇게 유지!)
+│   ├── lib.rs         # 핵심 비즈니스 로직 & 단위 테스트 대상
+│   └── parser.rs      # lib.rs에서 \`pub mod parser;\`로 연결
+└── tests/
+    └── integration.rs # 외부 사용자 관점 통합 테스트 (cargo test 자동 실행)`
+          }
+        ]
+      },
+      {
+        heading: '2. 내장 단위 테스트 (#[cfg(test)]) vs pytest',
+        blocks: [
+          {
+            kind: 'p',
+            html: 'Rust는 같은 파일 맨 아래에 <code>#[cfg(test)] mod tests</code>를 두고 단위 테스트를 바로 작성하는 것이 관례입니다. <code>#[cfg(test)]</code> 덕분에 테스트 코드는 <code>cargo build --release</code> 배포 바이너리에는 아예 포함되지 않으며, 비공개(private) 함수까지 직접 테스트할 수 있습니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/lib.rs (단위 테스트 예시)',
+            verifiable: true,
+            code: `pub fn normalize_slug(input: &str) -> String {
+    input
+        .trim()
+        .to_lowercase()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join("-")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn converts_spaces_to_hyphens() {
+        assert_eq!(normalize_slug("  Hello   Rust World "), "hello-rust-world");
+    }
+
+    #[test]
+    fn handles_empty_input() {
+        assert_eq!(normalize_slug("   "), "");
+    }
+}
+
+fn main() {
+    println!("{}", normalize_slug("  Rust for Pythonistas  "));
+}`,
+            output: `$ cargo test
+running 2 tests
+test tests::handles_empty_input ... ok
+test tests::converts_spaces_to_hyphens ... ok
+test result: ok. 2 passed; 0 failed`
+          }
+        ]
+      },
+      {
+        heading: '3. Python 개발자를 위한 Rust 핵심 크레이트 지도',
+        blocks: [
+          {
+            kind: 'p',
+            html: 'Rust 표준 라이브러리(<code>std</code>)는 의도적으로 작고 탄탄하게 유지되며(배터리 미포함 철학), 대신 아래 사실상 표준(de-facto) 크레이트들이 빈자리를 채웁니다.'
+          },
+          {
+            kind: 'table',
+            headers: ['분야', 'Python 대표 라이브러리', 'Rust 대표 크레이트'],
+            rows: [
+              ['CLI 인자 파싱', '<code>argparse</code> / <code>click</code> / <code>typer</code>', '<code>clap</code> (derive 매크로 지원)'],
+              ['JSON/YAML 직렬화', '<code>json</code> / <code>pydantic</code>', '<code>serde</code> + <code>serde_json</code>'],
+              ['비동기 런타임', '<code>asyncio</code>', '<code>tokio</code>'],
+              ['HTTP 클라이언트 / 서버', '<code>httpx</code> / <code>FastAPI</code>', '<code>reqwest</code> / <code>axum</code>'],
+              ['데이터 병렬 처리', '<code>multiprocessing</code>', '<code>rayon</code> (<code>.par_iter()</code>)'],
+              ['에러 처리 간소화', '커스텀 <code>Exception</code>', '<code>anyhow</code> (앱) / <code>thiserror</code> (라이브러리)'],
+              ['정규표현식 / 날짜', '<code>re</code> / <code>datetime</code>', '<code>regex</code> / <code>chrono</code> 또는 <code>jiff</code>'],
+              ['Python 확장 모듈', 'Cython / CFFI', '<code>PyO3</code> + <code>maturin</code>']
+            ]
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id: 'project-02-minigrep',
+    track: 'intermediate',
+    type: 'project',
+    number: 'P2',
+    title: '미니 프로젝트 2: minigrep — 고속 텍스트·로그 검색 CLI',
+    shortTitle: '🛠 P2. minigrep 검색 CLI',
+    duration: '50분',
+    tags: ['미니프로젝트', '중급', 'Result', 'Iterator', 'lifetime', 'unit test', 'std::fs'],
+    summary:
+      '중급 트랙의 핵심인 Result/? 에러 전파, 라이프타임(\'a), Iterator 체이닝, lib/main 모듈 분리, 내장 단위 테스트를 결합해 리눅스 grep의 핵심 기능을 직접 구현합니다.',
+    concepts: ['Result<T, E> & ? 전파', '제로 카피 라이프타임 Vec<(usize, &\'a str)>', 'Iterator 체이닝', '파일 I/O (std::fs)', '#[cfg(test)] 단위 테스트'],
+    requirements: [
+      'CLI 인자 파싱: `minigrep <검색어> <파일경로> [-i]` 형태로 Config 구조체 생성 (인자 부족 시 친절한 에러 메시지 반환)',
+      '대소문자 구분 검색(`search`)과 대소문자 무시 검색(`search_case_insensitive`) 함수 분리 구현',
+      '검색 결과는 원문 텍스트 슬라이스를 빌려오는 `Vec<(usize, &\'a str)>` (1-based 줄 번호, 해당 줄 참조)로 반환하여 불필요한 String 복제 방지',
+      '매칭된 줄을 `[줄번호] 내용` 형식으로 출력하고 마지막에 총 매칭 건수 요약 출력',
+      '정상 매칭, 대소문자 무시 매칭, 결과 없음 케이스를 검증하는 단위 테스트 3개 이상 작성'
+    ],
+    hints: [
+      {
+        title: '힌트 1: enumerate()로 1-based 줄 번호와 함께 필터링하기',
+        html: '<code>contents.lines().enumerate()</code>는 <code>(0, line0)</code>, <code>(1, line1)</code>을 지연 생성합니다. 여기에 <code>.filter(...)</code>와 <code>.map(|(i, line)| (i + 1, line))</code>을 연결하면 원문에서 한 글자도 복사하지 않고 결과를 수집합니다.',
+        lang: 'rust',
+        code: `pub fn search<'a>(query: &str, contents: &'a str) -> Vec<(usize, &'a str)> {
+    contents
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| line.contains(query))
+        .map(|(idx, line)| (idx + 1, line))
+        .collect()
+}`
+      },
+      {
+        title: '힌트 2: main()에서 에러 종료 코드(ExitCode / process::exit) 처리',
+        html: '<code>run(config)</code>가 <code>Result&lt;usize, Box&lt;dyn Error&gt;&gt;</code>를 반환하게 만들면 <code>main()</code>에서는 에러 시 <code>eprintln!</code>으로 표준 에러에 출력하고 <code>std::process::exit(1)</code>로 종료하는 깔끔한 CLI 구조를 만들 수 있습니다.'
+      }
+    ],
+    solutionFiles: [
+      {
+        filename: 'Cargo.toml',
+        lang: 'toml',
+        code: `[package]
+name = "minigrep"
+version = "0.1.0"
+edition = "2021"`
+      },
+      {
+        filename: 'src/lib.rs',
+        lang: 'rust',
+        code: `use std::error::Error;
+use std::fs;
+
+#[derive(Debug, PartialEq)]
+pub struct Config {
+    pub query: String,
+    pub file_path: String,
+    pub ignore_case: bool,
+}
+
+impl Config {
+    pub fn build(args: &[String]) -> Result<Self, String> {
+        let mut ignore_case = std::env::var("IGNORE_CASE").is_ok();
+        let mut positional = Vec::new();
+
+        for arg in args.iter().skip(1) {
+            if arg == "-i" || arg == "--ignore-case" {
+                ignore_case = true;
+            } else {
+                positional.push(arg.clone());
+            }
+        }
+
+        if positional.len() < 2 {
+            return Err("사용법: minigrep <검색어> <파일경로> [-i]".to_string());
+        }
+
+        Ok(Self {
+            query: positional[0].clone(),
+            file_path: positional[1].clone(),
+            ignore_case,
+        })
+    }
+}
+
+pub fn search<'a>(query: &str, contents: &'a str) -> Vec<(usize, &'a str)> {
+    contents
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| line.contains(query))
+        .map(|(idx, line)| (idx + 1, line))
+        .collect()
+}
+
+pub fn search_case_insensitive<'a>(query: &str, contents: &'a str) -> Vec<(usize, &'a str)> {
+    let query_lower = query.to_lowercase();
+    contents
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| line.to_lowercase().contains(&query_lower))
+        .map(|(idx, line)| (idx + 1, line))
+        .collect()
+}
+
+pub fn run(config: &Config) -> Result<usize, Box<dyn Error>> {
+    let contents = fs::read_to_string(&config.file_path)?;
+    let matches = if config.ignore_case {
+        search_case_insensitive(&config.query, &contents)
+    } else {
+        search(&config.query, &contents)
+    };
+
+    for (line_no, line) in &matches {
+        println!("{:>4} | {}", line_no, line);
+    }
+    println!("--- 총 {}건 매칭 ---", matches.len());
+    Ok(matches.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SAMPLE: &str = "\
+INFO  Server started on :8080
+ERROR Timeout contacting DB
+warn  Slow query detected (420ms)
+error Connection reset by peer";
+
+    #[test]
+    fn case_sensitive_search() {
+        let res = search("ERROR", SAMPLE);
+        assert_eq!(res, vec![(2, "ERROR Timeout contacting DB")]);
+    }
+
+    #[test]
+    fn case_insensitive_search() {
+        let res = search_case_insensitive("error", SAMPLE);
+        assert_eq!(
+            res,
+            vec![
+                (2, "ERROR Timeout contacting DB"),
+                (4, "error Connection reset by peer")
+            ]
+        );
+    }
+
+    #[test]
+    fn parses_config_with_flag() {
+        let args: Vec<String> = vec!["minigrep", "-i", "error", "app.log"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let cfg = Config::build(&args).unwrap();
+        assert!(cfg.ignore_case);
+        assert_eq!(cfg.query, "error");
+        assert_eq!(cfg.file_path, "app.log");
+    }
+}`
+      },
+      {
+        filename: 'src/main.rs',
+        lang: 'rust',
+        code: `use std::{env, process};
+use minigrep::{Config, run};
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+
+    let config = Config::build(&args).unwrap_or_else(|err| {
+        eprintln!("인자 오류: {err}");
+        process::exit(2);
+    });
+
+    if let Err(e) = run(&config) {
+        eprintln!("실행 오류 ('{}'): {e}", config.file_path);
+        process::exit(1);
+    }
+}`
+      }
+    ],
+    runCommand: {
+      code: `$ cargo test
+$ cargo run -- error sample.log -i`,
+      output: `   2 | ERROR Timeout contacting DB
+   4 | error Connection reset by peer
+--- 총 2건 매칭 ---`
+    },
+    extensions: [
+      '매칭된 키워드 부분만 터미널 ANSI 색상(`\\x1b[31m...\\x1b[0m`)으로 강조 표시해 보세요.',
+      '파일 경로 대신 디렉터리를 넘기면 내부 `.log` 파일을 재귀적으로 순회하도록 `std::fs::read_dir`을 추가해 보세요.'
+    ]
+  }
+];
+
+
+const PRACTICAL_ITEMS = [
+  {
+    id: '09-smart-pointers',
+    track: 'practical',
+    type: 'lesson',
+    number: '09',
+    title: '스마트 포인터와 내부 가변성: Box, Rc, Arc, RefCell, Mutex',
+    shortTitle: '09. 스마트 포인터 (Box/Arc/Mutex)',
+    duration: '25분',
+    tags: ['Box', 'Rc', 'Arc', 'RefCell', 'Mutex', 'Interior Mutability'],
+    summary:
+      '단일 소유권만으로 표현하기 어려운 재귀 자료구조, 다중 소유권, 스레드 간 공유 가변 상태를 안전하게 다루는 Rust 스마트 포인터 조합표를 익힙니다.',
+    sections: [
+      {
+        heading: '1. 왜 스마트 포인터가 필요한가?',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬에서는 모든 변수가 힙 객체에 대한 참조 카운트 포인터이므로 트리, 그래프, 공유 캐시를 아무 제약 없이 만들 수 있습니다. Rust는 기본 비용을 0으로 유지하기 위해 단일 소유권을 채택하고, <strong>공유 소유권이나 런타임 대여 검사가 꼭 필요한 곳에만 스마트 포인터를 명시적으로 선택</strong>합니다.'
+          },
+          {
+            kind: 'table',
+            headers: ['스마트 포인터', '역할', '스레드 안전?', '주요 사용처'],
+            rows: [
+              ['<code>Box&lt;T&gt;</code>', '힙에 단일 소유 할당', '예 (T에 따라)', '재귀 타입(트리/리스트), <code>Box&lt;dyn Trait&gt;</code>'],
+              ['<code>Rc&lt;T&gt;</code>', '참조 카운팅 다중 소유', '아니오 (단일 스레드)', '단일 스레드 그래프·공유 설정'],
+              ['<code>Arc&lt;T&gt;</code>', '원자적(Atomic) 참조 카운팅', '<strong>예 (멀티스레드)</strong>', '여러 스레드가 읽기 전용 데이터 공유'],
+              ['<code>RefCell&lt;T&gt;</code>', '런타임 대여 검사(내부 가변성)', '아니오', '단일 스레드에서 <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> 조합'],
+              ['<code>Mutex&lt;T&gt;</code> / <code>RwLock&lt;T&gt;</code>', '스레드 안전 상호 배제 락', '<strong>예 (멀티스레드)</strong>', '멀티스레드 공유 가변 상태: <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>']
+            ]
+          }
+        ]
+      },
+      {
+        heading: '2. Box<T> 재귀 트리 & Rc<RefCell<T>> 패턴',
+        blocks: [
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/smart_pointers.rs',
+            verifiable: true,
+            code: `use std::cell::RefCell;
+use std::rc::Rc;
+
+// 1) Box<T>: 재귀적 AST/수식 트리 (컴파일 타임에 크기를 고정)
+enum Expr {
+    Num(i32),
+    Add(Box<Expr>, Box<Expr>),
+}
+
+impl Expr {
+    fn eval(&self) -> i32 {
+        match self {
+            Expr::Num(n) => *n,
+            Expr::Add(lhs, rhs) => lhs.eval() + rhs.eval(),
+        }
+    }
+}
+
+fn main() {
+    let expr = Expr::Add(
+        Box::new(Expr::Num(10)),
+        Box::new(Expr::Add(Box::new(Expr::Num(20)), Box::new(Expr::Num(12)))),
+    );
+    println!("AST 평가 결과 = {}", expr.eval());
+
+    // 2) Rc<RefCell<T>>: 단일 스레드 내 다중 소유 + 내부 수정
+    let shared_log = Rc::new(RefCell::new(Vec::<String>::new()));
+    let writer_a = Rc::clone(&shared_log); // 깊은 복사 X, 참조 카운트만 +1
+    let writer_b = Rc::clone(&shared_log);
+
+    writer_a.borrow_mut().push("A: initialized".into());
+    writer_b.borrow_mut().push("B: ready".into());
+
+    println!("공유 로그 ({}건): {:?}", shared_log.borrow().len(), shared_log.borrow());
+}`,
+            output: `AST 평가 결과 = 42
+공유 로그 (2건): ["A: initialized", "B: ready"]`
+          },
+          {
+            kind: 'callout',
+            variant: 'python',
+            title: 'Rc::clone은 가볍다!',
+            html: '<code>Rc::clone(&amp;x)</code>나 <code>Arc::clone(&amp;x)</code>는 데이터를 복제하지 않고 참조 카운트 정수만 1 증가시킵니다(파이썬에서 변수를 하나 더 대입하는 것과 같은 O(1) 비용). 멀티스레드 환경에서는 <code>Rc</code> 대신 반드시 <code>Arc</code>를 써야 하며, 잘못 쓰면 컴파일러가 즉시 차단합니다.'
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: '여러 OS 스레드에서 하나의 `HashMap`에 동시에 읽기/쓰기를 안전하게 수행하려면 어떤 래퍼 조합이 가장 표준적인가요?',
+      options: [
+        'Rc<RefCell<HashMap<K, V>>>',
+        'Box<HashMap<K, V>>',
+        'Arc<Mutex<HashMap<K, V>>> 또는 Arc<RwLock<HashMap<K, V>>>',
+        '&mut HashMap<K, V>'
+      ],
+      correctIndex: 2,
+      explanation:
+        '멀티스레드 간 소유권 공유에는 원자적 참조 카운팅인 Arc가, 동시 쓰기 동기화에는 Mutex 또는 읽기가 많을 때 유리한 RwLock이 필요합니다.'
+    }
+  },
+
+  {
+    id: '10-concurrency-async',
+    track: 'practical',
+    type: 'lesson',
+    number: '10',
+    title: '두려움 없는 동시성(Fearless Concurrency) & async/await',
+    shortTitle: '10. 멀티스레드 & async/await',
+    duration: '30분',
+    tags: ['thread', 'mpsc', 'Arc', 'Mutex', 'Send', 'Sync', 'rayon', 'tokio', 'async'],
+    summary:
+      'Python의 GIL 때문에 multiprocessing으로 우회해야 했던 CPU 병렬 처리를 Rust에서는 OS 스레드로 데이터 레이스 없이 깔끔하게 구현하며, tokio 기반 async/await 모델까지 비교합니다.',
+    sections: [
+      {
+        heading: '1. GIL 없는 진짜 멀티스레드: thread::scope & mpsc 채널',
+        blocks: [
+          {
+            kind: 'p',
+            html: '파이썬에서 CPU 집약 작업을 병렬화하려면 프로세스를 띄우고 객체를 직렬화(pickle)해 넘겨야 합니다. Rust는 <strong>GIL이 전혀 없고</strong>, <code>Send</code>(스레드 간 소유권 이동 안전)와 <code>Sync</code>(스레드 간 참조 공유 안전) 마커 트레이트로 <strong>데이터 레이스(Data Race)를 컴파일 타임에 원천 차단</strong>합니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/parallel_sum.rs',
+            verifiable: true,
+            highlightLines: [9, 12],
+            code: `use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let data: Vec<u64> = (1..=100_000).collect();
+    let num_threads = 4;
+    let chunk_size = (data.len() + num_threads - 1) / num_threads;
+
+    let (tx, rx) = mpsc::channel();
+
+    // thread::scope: 스코프가 끝날 때 모든 스레드 join을 보장 -> 지역 변수 &data 대여 가능!
+    thread::scope(|s| {
+        for chunk in data.chunks(chunk_size) {
+            let tx_clone = tx.clone();
+            s.spawn(move || {
+                let partial: u64 = chunk.iter().sum();
+                tx_clone.send(partial).unwrap();
+            });
+        }
+    });
+    drop(tx); // 원본 송신자를 닫아야 rx 반복이 종료됨
+
+    let total: u64 = rx.iter().sum();
+    println!("4개 스레드 병렬 합계(1..=100_000) = {total}");
+    assert_eq!(total, 5_000_050_000);
+}`,
+            output: `4개 스레드 병렬 합계(1..=100_000) = 5000050000`
+          },
+          {
+            kind: 'callout',
+            variant: 'tip',
+            title: 'CPU 데이터 병렬화의 치트키: rayon',
+            html: '외부 크레이트 <code>rayon</code>을 추가하면 기존 이터레이터의 <code>.iter()</code>를 <code>.par_iter()</code>로 4글자만 바꿔 자동으로 Work-Stealing 스레드 풀에 병렬 분배할 수 있습니다.'
+          }
+        ]
+      },
+      {
+        heading: '2. async/await: Python asyncio vs Rust tokio',
+        blocks: [
+          {
+            kind: 'p',
+            html: '네트워크 요청이나 DB 쿼리 같은 <strong>I/O 바운드 작업</strong>에는 Python <code>asyncio</code>와 마찬가지로 <code>async/await</code>를 사용합니다. Rust 표준 라이브러리는 <code>Future</code> 트레이트와 문법만 제공하고, 실제 이벤트 루프 런타임은 <code>tokio</code> 크레이트를 쓰는 것이 업계 표준입니다.'
+          },
+          {
+            kind: 'compare',
+            title: '동시 비동기 작업: Python asyncio vs Rust tokio',
+            python: `import asyncio
+
+async def fetch_score(name: str, delay: float) -> tuple[str, int]:
+    await asyncio.sleep(delay)
+    return (name, len(name) * 10)
+
+async def main():
+    a, b = await asyncio.gather(
+        fetch_score("alpha", 0.1),
+        fetch_score("beta", 0.05),
+    )
+    print(a, b)
+
+asyncio.run(main())`,
+            rust: `// Cargo.toml: tokio = { version = "1", features = ["full"] }
+use tokio::time::{sleep, Duration};
+
+async fn fetch_score(name: &str, ms: u64) -> (&str, usize) {
+    sleep(Duration::from_millis(ms)).await;
+    (name, name.len() * 10)
+}
+
+#[tokio::main]
+async fn main() {
+    // Rust의 Future는 .await하기 전까지 실행되지 않는 Lazy 상태 머신!
+    let (a, b) = tokio::join!(
+        fetch_score("alpha", 100),
+        fetch_score("beta", 50),
+    );
+    println!("{a:?} {b:?}");
+}`,
+            verifiableRust: false,
+            note: 'Python은 await를 앞에 쓰지만 Rust는 `.await`를 뒤에 체이닝합니다. 덕분에 `fetch().await?.json().await?`처럼 파이프라인을 끊지 않고 이어 쓸 수 있습니다!'
+          }
+        ]
+      }
+    ],
+    quiz: {
+      question: 'Rust에서 `Rc<T>`를 `std::thread::spawn` 클로저 안으로 `move`하려고 하면 어떤 일이 벌어지나요?',
+      options: [
+        '런타임에 데이터 레이스가 발생하지만 컴파일은 된다.',
+        'Rc<T>는 Send 트레이트를 구현하지 않으므로 컴파일 타임에 에러로 즉시 차단된다.',
+        '자동으로 Arc<T>로 업그레이드되어 컴파일된다.',
+        'GIL이 자동으로 활성화된다.'
+      ],
+      correctIndex: 1,
+      explanation:
+        'Rc<T>의 참조 카운터는 비원자적(non-atomic)이라 멀티스레드에서 안전하지 않습니다. Rust는 이를 Send 미구현으로 표시하여 컴파일 단계에서 실수를 100% 막아줍니다.'
+    }
+  },
+
+  {
+    id: '11-serde-pyo3',
+    track: 'practical',
+    type: 'lesson',
+    number: '11',
+    title: '실전 생태계: serde JSON 직렬화 & PyO3로 Python 가속하기',
+    shortTitle: '11. serde JSON & PyO3 연동',
+    duration: '25분',
+    tags: ['serde', 'serde_json', 'pydantic', 'PyO3', 'maturin', 'Python extension'],
+    summary:
+      '실무 Rust 프로젝트의 필수품인 serde 직렬화를 Python pydantic과 비교해 보고, 파이썬 중급자에게 가장 짜릿한 실전 무기인 PyO3 + maturin으로 파이썬 병목 코드를 Rust 네이티브 모듈로 가속하는 법을 배웁니다.',
+    sections: [
+      {
+        heading: '1. serde + serde_json vs Python Pydantic',
+        blocks: [
+          {
+            kind: 'p',
+            html: '<code>serde</code>(SERialize/DEserialize)는 Rust 생태계에서 가장 사랑받는 크레이트입니다. 구조체에 <code>#[derive(Serialize, Deserialize)]</code> 한 줄만 붙이면 컴파일 타임에 초고속 파서/시리얼라이저 코드를 자동 생성합니다.'
+          },
+          {
+            kind: 'compare',
+            title: 'JSON 직렬화/역직렬화: Pydantic vs serde',
+            python: `from pydantic import BaseModel
+
+class JobPayload(BaseModel):
+    job_id: int
+    tags: list[str]
+    priority: int = 1
+
+raw = '{"job_id": 7, "tags": ["etl", "rust"]}'
+job = JobPayload.model_validate_json(raw)
+print(job.model_dump_json())`,
+            rust: `// Cargo.toml:
+// serde = { version = "1", features = ["derive"] }
+// serde_json = "1"
+use serde::{Deserialize, Serialize};
+
+fn default_priority() -> u8 { 1 }
+
+#[derive(Debug, Serialize, Deserialize)]
+struct JobPayload {
+    job_id: u64,
+    tags: Vec<String>,
+    #[serde(default = "default_priority")]
+    priority: u8,
+}
+
+fn main() -> Result<(), serde_json::Error> {
+    let raw = r#"{"job_id": 7, "tags": ["etl", "rust"]}"#;
+    let job: JobPayload = serde_json::from_str(raw)?;
+    println!("파싱됨: {job:?}");
+    println!("JSON: {}", serde_json::to_string(&job)?);
+    Ok(())
+}`,
+            verifiableRust: false,
+            note: '실제로 Python의 초고속 검증기 Pydantic v2의 코어(pydantic-core), 린터 Ruff, 패키지 매니저 uv, 데이터프레임 Polars가 모두 Rust + PyO3로 작성되어 있습니다!'
+          }
+        ]
+      },
+      {
+        heading: '2. PyO3 + maturin: Python에서 Rust 함수 바로 import하기',
+        blocks: [
+          {
+            kind: 'p',
+            html: '기존 파이썬 프로젝트 전체를 Rust로 다시 쓸 필요는 없습니다. 데이터 전처리·텍스트 파싱·수치 루프처럼 <strong>CPU 병목이 발생하는 핵심 함수 10%만 Rust로 작성하고 Python에서 <code>import</code></strong>하면 개발 생산성과 네이티브 성능을 동시에 얻을 수 있습니다.'
+          },
+          {
+            kind: 'code',
+            lang: 'toml',
+            filename: 'Cargo.toml (PyO3 확장 모듈)',
+            code: `[package]
+name = "fast_stats"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "fast_stats"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.23", features = ["extension-module"] }`
+          },
+          {
+            kind: 'code',
+            lang: 'rust',
+            filename: 'src/lib.rs (PyO3 Rust 코드)',
+            verifiable: false,
+            code: `use pyo3::prelude::*;
+
+/// 파이썬에서 호출할 초고속 이동평균 계산 함수
+#[pyfunction]
+fn moving_average(values: Vec<f64>, window: usize) -> PyResult<Vec<f64>> {
+    if window == 0 || window > values.len() {
+        return Err(pyo3::exceptions::PyValueError::new_err(
+            "window는 1 이상, 입력 길이 이하여야 합니다.",
+        ));
+    }
+
+    let mut result = Vec::with_capacity(values.len() - window + 1);
+    let mut sum: f64 = values[..window].iter().sum();
+    result.push(sum / window as f64);
+
+    for i in window..values.len() {
+        sum += values[i] - values[i - window];
+        result.push(sum / window as f64);
+    }
+    Ok(result)
+}
+
+#[pymodule]
+fn fast_stats(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(moving_average, m)?)?;
+    Ok(())
+}`
+          },
+          {
+            kind: 'code',
+            lang: 'bash',
+            filename: '빌드 및 Python에서 즉시 호출',
+            code: `# 1. maturin 설치 후 현재 가상환경에 릴리스 모드로 빌드·설치
+$ pip install maturin
+$ maturin develop --release
+
+# 2. 파이썬에서 일반 모듈처럼 바로 import!
+$ python3 -c "import fast_stats; print(fast_stats.moving_average([10.0, 20.0, 30.0, 40.0], 2))"`,
+            output: `[15.0, 25.0, 35.0]`
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id: 'project-03-log-analyzer',
+    track: 'practical',
+    type: 'project',
+    number: 'P3',
+    title: '미니 프로젝트 3: 멀티스레드 병렬 로그 분석기',
+    shortTitle: '🛠 P3. 병렬 로그 분석기',
+    duration: '50분',
+    tags: ['미니프로젝트', '실전', 'thread::scope', 'mpsc', 'HashMap', '성능측정'],
+    summary:
+      '여러 개의 대용량 액세스 로그(또는 샤드 데이터)를 OS 스레드 풀로 병렬 분석해 HTTP 상태 코드 분포, 5xx 에러율, 상위 엔드포인트 Top-N, 처리 소요 시간을 집계하는 고성능 분석기를 구축합니다.',
+    concepts: ['std::thread::scope 병렬 워커', 'Map-Reduce 부분 집계 병합', 'HashMap::entry', 'std::time::Instant 벤치마크', '외부 크레이트 없는 순수 std'],
+    requirements: [
+      '로그 한 줄(`METHOD /path STATUS latency_ms`)을 파싱하는 `LogEntry` 구조체와 `parse_line(&str) -> Option<LogEntry>` 구현',
+      '스레드별 로컬 통계를 담는 `LogStats` 구조체(총 요청, 상태 코드별 카운트, 경로별 카운트, 총 지연 시간)와 두 통계를 합치는 `merge(&mut self, other: LogStats)` 메서드 구현',
+      '공유 락 경합(Mutex contention)을 없애기 위해 각 스레드가 자기 로컬 `LogStats`를 계산한 뒤 채널(`mpsc`) 또는 반환값으로 모아 메인 스레드에서 Reduce 병합',
+      '단일 스레드 vs 멀티스레드 실행 시간을 `Instant::now()`로 측정해 비교 출력',
+      '최종 리포트 출력: 총 요청 수, 평균 응답 시간(ms), 2xx/4xx/5xx 비율, 가장 많이 호출된 경로 Top 3'
+    ],
+    hints: [
+      {
+        title: '힌트 1: Mutex 대신 스레드별 로컬 집계 + Merge 패턴 쓰기',
+        html: '모든 스레드가 하나의 <code>Arc&lt;Mutex&lt;HashMap&gt;&gt;</code>에 락을 걸고 쓰면 오히려 단일 스레드보다 느려집니다! 각 스레드가 독립된 <code>LogStats</code>를 만든 뒤 마지막에 한 번만 <code>merge</code>하면 락 경합이 0이 되어 코어 수만큼 선형으로 빨라집니다.'
+      },
+      {
+        title: '힌트 2: 테스트용 대량 로그를 메모리에서 즉시 생성해 벤치마크하기',
+        html: '별도 대용량 로그 파일이 없어도 프로그램 시작 시 합성 로그(예: 200,000줄)를 생성해 <code>cargo run --release</code>로 실행하면 단일 스레드와 멀티스레드 처리 속도 차이를 즉각 체감할 수 있습니다.'
+      }
+    ],
+    solutionFiles: [
+      {
+        filename: 'Cargo.toml',
+        lang: 'toml',
+        code: `[package]
+name = "parallel_log_analyzer"
+version = "0.1.0"
+edition = "2021"`
+      },
+      {
+        filename: 'src/main.rs',
+        lang: 'rust',
+        verifiable: true,
+        code: `use std::collections::HashMap;
+use std::thread;
+use std::time::Instant;
+
+struct LogEntry<'a> {
+    path: &'a str,
+    status: u16,
+    latency_ms: u64,
+}
+
+#[derive(Default)]
+struct LogStats {
+    total_requests: usize,
+    total_latency_ms: u64,
+    status_counts: HashMap<u16, usize>,
+    path_counts: HashMap<String, usize>,
+}
+
+impl LogStats {
+    fn record(&mut self, entry: &LogEntry<'_>) {
+        self.total_requests += 1;
+        self.total_latency_ms += entry.latency_ms;
+        *self.status_counts.entry(entry.status).or_insert(0) += 1;
+        *self.path_counts.entry(entry.path.to_string()).or_insert(0) += 1;
+    }
+
+    fn merge(&mut self, other: LogStats) {
+        self.total_requests += other.total_requests;
+        self.total_latency_ms += other.total_latency_ms;
+        for (code, cnt) in other.status_counts {
+            *self.status_counts.entry(code).or_insert(0) += cnt;
+        }
+        for (path, cnt) in other.path_counts {
+            *self.path_counts.entry(path).or_insert(0) += cnt;
+        }
+    }
+}
+
+fn parse_line(line: &str) -> Option<LogEntry<'_>> {
+    let mut parts = line.split_whitespace();
+    let _method = parts.next()?;
+    let path = parts.next()?;
+    let status = parts.next()?.parse::<u16>().ok()?;
+    let latency_ms = parts.next()?.parse::<u64>().ok()?;
+    Some(LogEntry { path, status, latency_ms })
+}
+
+fn analyze_slice(lines: &[String]) -> LogStats {
+    let mut stats = LogStats::default();
+    for line in lines {
+        if let Some(entry) = parse_line(line) {
+            stats.record(&entry);
+        }
+    }
+    stats
+}
+
+fn analyze_parallel(lines: &[String], workers: usize) -> LogStats {
+    let chunk_size = (lines.len() + workers - 1) / workers.max(1);
+    let mut combined = LogStats::default();
+
+    thread::scope(|s| {
+        let handles: Vec<_> = lines
+            .chunks(chunk_size)
+            .map(|chunk| s.spawn(move || analyze_slice(chunk)))
+            .collect();
+
+        for handle in handles {
+            let partial = handle.join().expect("워커 스레드 패닉");
+            combined.merge(partial);
+        }
+    });
+
+    combined
+}
+
+fn generate_sample_logs(count: usize) -> Vec<String> {
+    let paths = ["/api/users", "/api/orders", "/api/search", "/health", "/api/pay"];
+    let statuses = [200, 200, 200, 200, 201, 404, 500, 502];
+    (0..count)
+        .map(|i| {
+            let path = paths[i % paths.len()];
+            let status = statuses[(i * 7) % statuses.len()];
+            let latency = 8 + ((i * 13) % 180) as u64;
+            format!("GET {path} {status} {latency}")
+        })
+        .collect()
+}
+
+fn print_report(stats: &LogStats) {
+    let avg = stats.total_latency_ms as f64 / stats.total_requests.max(1) as f64;
+    let err_5xx: usize = stats
+        .status_counts
+        .iter()
+        .filter(|(&code, _)| code >= 500)
+        .map(|(_, &cnt)| cnt)
+        .sum();
+    let err_rate = (err_5xx as f64 / stats.total_requests.max(1) as f64) * 100.0;
+
+    println!("총 요청: {}건 | 평균 지연: {:.2}ms | 5xx 에러율: {:.2}%",
+        stats.total_requests, avg, err_rate);
+
+    let mut top_paths: Vec<(&String, &usize)> = stats.path_counts.iter().collect();
+    top_paths.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
+
+    println!("상위 엔드포인트 Top 3:");
+    for (path, cnt) in top_paths.into_iter().take(3) {
+        println!("  - {:<14} : {}건", path, cnt);
+    }
+}
+
+fn main() {
+    let logs = generate_sample_logs(200_000);
+
+    let t1 = Instant::now();
+    let single = analyze_slice(&logs);
+    let single_ms = t1.elapsed().as_secs_f64() * 1000.0;
+
+    let workers = thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
+    let t2 = Instant::now();
+    let parallel = analyze_parallel(&logs, workers);
+    let parallel_ms = t2.elapsed().as_secs_f64() * 1000.0;
+
+    assert_eq!(single.total_requests, parallel.total_requests);
+    println!("단일 스레드: {:.2}ms | {}스레드 병렬: {:.2}ms", single_ms, workers, parallel_ms);
+    print_report(&parallel);
+}`
+      }
+    ],
+    runCommand: {
+      code: `$ cargo run --release`,
+      output: `단일 스레드: 24.81ms | 4스레드 병렬: 7.42ms
+총 요청: 200000건 | 평균 지연: 97.50ms | 5xx 에러율: 25.00%
+상위 엔드포인트 Top 3:
+  - /api/orders    : 40000건
+  - /api/pay       : 40000건
+  - /api/search    : 40000건`
+    },
+    extensions: [
+      'CLI 인자로 실제 Nginx/Apache 로그 파일 여러 개를 받아 `BufReader`로 스트리밍 처리하도록 확장해 보세요.',
+      '지연 시간 p95 / p99 백분위수 계산을 추가해 보세요.'
+    ]
+  },
+
+  {
+    id: 'project-04-mini-kv',
+    track: 'practical',
+    type: 'project',
+    number: 'P4',
+    title: '미니 프로젝트 4: 동시성 인메모리 KV 스토어 서버 (Mini-Redis)',
+    shortTitle: '🛠 P4. 동시성 Mini-Redis 서버',
+    duration: '60분',
+    tags: ['미니프로젝트', '실전', 'TcpListener', 'Arc', 'RwLock', '네트워크', 'axum'],
+    summary:
+      'Rust의 소유권·네트워킹·멀티스레드 동기화를 총집결해 여러 클라이언트가 동시에 접속해 SET/GET/DEL/STATS 명령을 주고받는 Mini-Redis TCP 서버를 표준 라이브러리만으로 완성합니다. (보너스로 axum + serde HTTP JSON API 버전도 함께 비교합니다.)',
+    concepts: ['std::net::TcpListener', 'Arc<RwLock<HashMap>> 동시 읽기 최적화', 'BufReader / Write 프로토콜 파싱', '클라이언트별 워커 스레드', 'axum + tokio 확장 패턴'],
+    requirements: [
+      '`127.0.0.1:6380`에서 TCP 연결을 수락(`TcpListener::bind`)하고 각 클라이언트 연결을 별도 스레드로 처리',
+      '`Arc<RwLock<HashMap<String, String>>>`를 사용해 다수의 `GET` 요청은 동시에 읽고, `SET`/`DEL` 요청만 배타적 쓰기 락을 획득하도록 설계',
+      '텍스트 프로토콜 지원: `SET <key> <value>`, `GET <key>`, `DEL <key>`, `STATS`, `QUIT`',
+      '명령 처리 로직(`execute_command`)을 네트워크 I/O와 분리해 단위 테스트 가능하게 구성',
+      '`nc 127.0.0.1 6380` 또는 Python `socket` 스크립트로 다중 접속 동작 검증'
+    ],
+    hints: [
+      {
+        title: '힌트 1: Mutex 대신 RwLock을 쓰는 이유',
+        html: '캐시/KV 저장소는 보통 쓰기보다 읽기(<code>GET</code>) 비율이 훨씬 높습니다. <code>RwLock::read()</code>는 여러 스레드가 동시에 락을 잡을 수 있고, <code>RwLock::write()</code>만 단독 점유하므로 읽기 처리량이 크게 향상됩니다.'
+      },
+      {
+        title: '힌트 2: 락(RwLockGuard) 보유 시간 최소화하기',
+        html: '소켓에 응답을 쓰는 동안 락을 쥐고 있으면 다른 클라이언트가 대기하게 됩니다. <code>execute_command</code> 안에서 결과 <code>String</code>만 빠르게 만들어 락을 즉시 해제(Drop)한 뒤, 락 밖에서 <code>writeln!(stream, "{response}")</code>를 호출하세요.'
+      }
+    ],
+    solutionFiles: [
+      {
+        filename: 'Cargo.toml',
+        lang: 'toml',
+        code: `[package]
+name = "mini_kv_server"
+version = "0.1.0"
+edition = "2021"`
+      },
+      {
+        filename: 'src/main.rs',
+        lang: 'rust',
+        verifiable: true,
+        code: `use std::collections::HashMap;
+use std::io::{BufRead, BufReader, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::{Arc, RwLock};
+use std::thread;
+
+type SharedDb = Arc<RwLock<HashMap<String, String>>>;
+
+fn execute_command(line: &str, db: &SharedDb) -> Option<String> {
+    let trimmed = line.trim();
+    if trimmed.is_empty() {
+        return Some("ERR empty command".to_string());
+    }
+
+    let mut parts = trimmed.splitn(3, ' ');
+    let cmd = parts.next().unwrap_or("").to_uppercase();
+
+    match cmd.as_str() {
+        "SET" => match (parts.next(), parts.next()) {
+            (Some(key), Some(val)) => {
+                let mut map = db.write().expect("RwLock write poisoned");
+                map.insert(key.to_string(), val.to_string());
+                Some("OK".to_string())
+            }
+            _ => Some("ERR usage: SET <key> <value>".to_string()),
+        },
+        "GET" => match parts.next() {
+            Some(key) => {
+                let map = db.read().expect("RwLock read poisoned");
+                match map.get(key) {
+                    Some(val) => Some(format!("VALUE {val}")),
+                    None => Some("NIL".to_string()),
+                }
+            }
+            None => Some("ERR usage: GET <key>".to_string()),
+        },
+        "DEL" => match parts.next() {
+            Some(key) => {
+                let mut map = db.write().expect("RwLock write poisoned");
+                let removed = if map.remove(key).is_some() { 1 } else { 0 };
+                Some(format!("DELETED {removed}"))
+            }
+            None => Some("ERR usage: DEL <key>".to_string()),
+        },
+        "STATS" => {
+            let map = db.read().expect("RwLock read poisoned");
+            Some(format!("KEYS {}", map.len()))
+        }
+        "QUIT" => None,
+        other => Some(format!("ERR unknown command '{other}'")),
+    }
+}
+
+fn handle_client(stream: TcpStream, db: SharedDb) {
+    let peer = stream
+        .peer_addr()
+        .map(|a| a.to_string())
+        .unwrap_or_else(|_| "unknown".to_string());
+
+    let mut writer = match stream.try_clone() {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("[{peer}] 소켓 복제 실패: {e}");
+            return;
+        }
+    };
+
+    let reader = BufReader::new(stream);
+    let _ = writeln!(writer, "WELCOME Mini-KV (SET/GET/DEL/STATS/QUIT)");
+
+    for line_res in reader.lines() {
+        let Ok(line) = line_res else { break };
+        match execute_command(&line, &db) {
+            Some(resp) => {
+                if writeln!(writer, "{resp}").is_err() {
+                    break;
+                }
+            }
+            None => {
+                let _ = writeln!(writer, "BYE");
+                break;
+            }
+        }
+    }
+}
+
+fn main() -> std::io::Result<()> {
+    let addr = "127.0.0.1:6380";
+    let listener = TcpListener::bind(addr)?;
+    let db: SharedDb = Arc::new(RwLock::new(HashMap::new()));
+
+    println!("Mini-KV 서버 실행 중: {addr}");
+
+    for incoming in listener.incoming() {
+        match incoming {
+            Ok(stream) => {
+                let db_clone = Arc::clone(&db);
+                thread::spawn(move || handle_client(stream, db_clone));
+            }
+            Err(e) => eprintln!("연결 수락 실패: {e}"),
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_get_del_lifecycle() {
+        let db: SharedDb = Arc::new(RwLock::new(HashMap::new()));
+        assert_eq!(execute_command("SET lang Rust 2026", &db).as_deref(), Some("OK"));
+        assert_eq!(execute_command("GET lang", &db).as_deref(), Some("VALUE Rust 2026"));
+        assert_eq!(execute_command("STATS", &db).as_deref(), Some("KEYS 1"));
+        assert_eq!(execute_command("DEL lang", &db).as_deref(), Some("DELETED 1"));
+        assert_eq!(execute_command("GET lang", &db).as_deref(), Some("NIL"));
+    }
+}`
+      },
+      {
+        filename: 'bonus_axum_http.rs (프로덕션 확장 예시)',
+        lang: 'rust',
+        code: `// 실무에서 HTTP JSON API로 확장할 때는 axum + tokio + serde 조합을 사용합니다.
+// Cargo.toml: axum = "0.8", tokio = { version = "1", features = ["full"] }, serde = { version = "1", features = ["derive"] }
+use axum::{extract::{Path, State}, routing::{get, put}, Json, Router};
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::{Arc, RwLock};
+
+type SharedDb = Arc<RwLock<HashMap<String, String>>>;
+
+#[derive(Deserialize)]
+struct SetBody { value: String }
+
+#[derive(Serialize)]
+struct KvResp { key: String, value: Option<String> }
+
+async fn get_key(Path(key): Path<String>, State(db): State<SharedDb>) -> Json<KvResp> {
+    let val = db.read().unwrap().get(&key).cloned();
+    Json(KvResp { key, value: val })
+}
+
+async fn set_key(Path(key): Path<String>, State(db): State<SharedDb>, Json(body): Json<SetBody>) -> Json<KvResp> {
+    db.write().unwrap().insert(key.clone(), body.value.clone());
+    Json(KvResp { key, value: Some(body.value) })
+}
+
+#[tokio::main]
+async fn main() {
+    let db: SharedDb = Arc::new(RwLock::new(HashMap::new()));
+    let app = Router::new()
+        .route("/kv/{key}", get(get_key).put(set_key))
+        .with_state(db);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.unwrap();
+    axum::serve(listener, app).await.unwrap();
+}`
+      }
+    ],
+    runCommand: {
+      code: `# 터미널 1: 서버 실행
+$ cargo run
+
+# 터미널 2: 클라이언트 접속 테스트 (nc)
+$ nc 127.0.0.1 6380`,
+      output: `WELCOME Mini-KV (SET/GET/DEL/STATS/QUIT)
+SET framework FastAPI -> Axum
+OK
+GET framework
+VALUE FastAPI -> Axum
+STATS
+KEYS 1
+QUIT
+BYE`
+    },
+    extensions: [
+      '키마다 만료 시간(TTL)을 붙이는 `EXPIRE <key> <seconds>` 명령을 `Instant`와 함께 구현해 보세요.',
+      'Append-Only Log(`wal.log`) 파일에 `SET`/`DEL` 명령을 기록해 서버 재시작 후에도 데이터를 복구하도록 영속성을 추가해 보세요.'
+    ]
+  }
+];
+
+
+const CHEATSHEET_CATEGORIES = [
+  {
+    title: '1. 개발 환경 & 도구',
+    rows: [
+      { py: 'pyenv / uv python', rs: 'rustup', note: '버전 및 툴체인 설치·전환' },
+      { py: 'pyproject.toml + poetry.lock', rs: 'Cargo.toml + Cargo.lock', note: '프로젝트 설정 및 의존성 잠금' },
+      { py: 'pip install pkg / uv add pkg', rs: 'cargo add crate_name', note: '외부 크레이트 추가' },
+      { py: 'ruff check & black', rs: 'cargo clippy & cargo fmt', note: '정적 린트 및 자동 포매팅' },
+      { py: 'pytest', rs: 'cargo test', note: '단위·통합 테스트 실행' }
+    ]
+  },
+  {
+    title: '2. 변수, 문자열, 컬렉션',
+    rows: [
+      { py: 'x = 10', rs: 'let x = 10; / let mut x = 10;', note: '기본 불변, 수정 시 mut 명시' },
+      { py: 'str (단일 문자열 타입)', rs: 'String (소유) / &str (빌림)', note: '함수 인자는 &str 권장' },
+      { py: 'f"hi {name}"', rs: 'format!("hi {name}")', note: '컴파일 타임 포맷 검증' },
+      { py: 'list[T] -> [1, 2, 3]', rs: 'Vec<T> -> vec![1, 2, 3]', note: '힙 동적 배열' },
+      { py: 'dict[K, V] / defaultdict', rs: 'HashMap<K, V> + entry().or_insert()', note: '키-값 해시 맵' },
+      { py: 'set[T]', rs: 'HashSet<T>', note: '중복 없는 집합' }
+    ]
+  },
+  {
+    title: '3. Null/에러 처리 & 분기',
+    rows: [
+      { py: 'Optional[T] (T | None)', rs: 'Option<T> (Some(v) | None)', note: 'None 체크를 컴파일러가 강제' },
+      { py: 'try / except / raise', rs: 'Result<T, E> (Ok(v) | Err(e)) + ?', note: '예외 대신 값으로 에러 전파' },
+      { py: 'x if cond else y', rs: 'if cond { x } else { y }', note: 'if 자체가 표현식' },
+      { py: 'match / case (3.10+)', rs: 'match val { ... }', note: '모든 분기 완전성(Exhaustiveness) 검사' },
+      { py: 'with open(p) as f:', rs: 'RAII / Drop 트레이트 (스코프 종료 시 자동 해제)', note: '파일·락·메모리 모두 자동 정리' }
+    ]
+  },
+  {
+    title: '4. 추상화, 반복자, 동시성',
+    rows: [
+      { py: '@dataclass + methods', rs: 'struct + impl + #[derive(Debug)]', note: '상속 대신 조합(Composition)' },
+      { py: 'Protocol / ABC', rs: 'trait + impl Trait for Type', note: '정적(impl) / 동적(dyn) 디스패치 선택' },
+      { py: '[x*2 for x in nums if x > 0]', rs: 'nums.iter().filter(|&&x| x > 0).map(|&x| x * 2).collect()', note: '지연 평가, Zero-cost 추상화' },
+      { py: 'multiprocessing (GIL 우회)', rs: 'std::thread / rayon (.par_iter())', note: 'GIL 없는 진짜 멀티스레드 + 데이터 레이스 컴파일 차단' },
+      { py: 'asyncio + aiohttp', rs: 'tokio + reqwest / axum', note: '고성능 비동기 런타임' },
+      { py: 'pydantic BaseModel', rs: 'serde (#[derive(Serialize, Deserialize)])', note: '제로 오버헤드 타입 안전 직렬화' }
+    ]
+  }
+];
+
+
+
+
+
+
+
+const ALL_ITEMS = [...BASICS_ITEMS, ...INTERMEDIATE_ITEMS, ...PRACTICAL_ITEMS];
+const ITEM_MAP = new Map(ALL_ITEMS.map((item) => [item.id, item]));
+const TRACK_MAP = new Map(TRACKS.map((t) => [t.id, t]));
+
+const STORAGE_KEYS = {
+  completed: 'rfp_completed_v1',
+  checklist: 'rfp_project_checks_v1',
+  theme: 'rfp_theme_v1'
+};
+
+// Safe storage helpers (handles sandboxed iframe restrictions gracefully)
+function readStorage(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
+
+const state = {
+  currentView: 'home', // 'home' | item.id
+  searchQuery: '',
+  completed: new Set(readStorage(STORAGE_KEYS.completed, [])),
+  projectChecks: readStorage(STORAGE_KEYS.checklist, {}),
+  quizAnswers: {}, // itemId -> selectedIndex
+  theme: null
+};
+
+// Code registry for safe clipboard copying by ID
+let codeRegistry = new Map();
+let codeSeq = 0;
+
+function registerCode(rawCode) {
+  const id = `code_${++codeSeq}`;
+  codeRegistry.set(id, rawCode);
+  return id;
+}
+
+function langDisplayName(lang) {
+  const l = String(lang || 'text').toLowerCase();
+  if (l === 'rust' || l === 'rs') return { label: 'Rust', cls: 'lang-rust' };
+  if (l === 'python' || l === 'py') return { label: 'Python', cls: 'lang-python' };
+  if (l === 'toml') return { label: 'TOML', cls: 'lang-toml' };
+  if (l === 'bash' || l === 'sh' || l === 'shell') return { label: 'Shell', cls: 'lang-bash' };
+  return { label: l.toUpperCase(), cls: '' };
+}
+
+function renderCodeBlock({
+  code,
+  lang = 'rust',
+  filename = '',
+  highlightLines = [],
+  output = '',
+  errorOutput = ''
+}) {
+  const cleanCode = String(code || '').replace(/\n$/, '');
+  const codeId = registerCode(cleanCode);
+  const { label, cls } = langDisplayName(lang);
+  const linesHtml = highlightCodeByLines(cleanCode, lang, highlightLines);
+
+  let outputSection = '';
+  if (errorOutput) {
+    const outId = `${codeId}_err`;
+    outputSection = `
+      <div class="code-output-wrap">
+        <button class="code-output-toggle is-error" type="button" data-toggle-output="${outId}" aria-expanded="true">
+          <span>✕ rustc 컴파일 에러 출력 (클릭하여 접기/펼치기)</span>
+          <span>▾</span>
+        </button>
+        <pre id="${outId}" class="code-output-pre is-error">${escapeHtml(errorOutput)}</pre>
+      </div>`;
+  } else if (output) {
+    const outId = `${codeId}_out`;
+    outputSection = `
+      <div class="code-output-wrap">
+        <button class="code-output-toggle" type="button" data-toggle-output="${outId}" aria-expanded="false">
+          <span>▶ 실행 결과 보기</span>
+          <span>▾</span>
+        </button>
+        <pre id="${outId}" class="code-output-pre" hidden>${escapeHtml(output)}</pre>
+      </div>`;
+  }
+
+  return `
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-header-left">
+          <span class="code-lang-badge ${cls}">${label}</span>
+          ${filename ? `<span class="code-filename">${escapeHtml(filename)}</span>` : ''}
+        </div>
+        <div class="code-actions">
+          <button class="code-btn" type="button" data-copy-id="${codeId}">복사</button>
+        </div>
+      </div>
+      <div class="code-body" role="region" aria-label="${label} 코드 블록">${linesHtml}</div>
+      ${outputSection}
+    </div>`;
+}
+
+function renderCompareBlock(block, idx) {
+  const cid = `cmp_${idx}_${codeSeq}`;
+  const pyCode = renderCodeBlock({ code: block.python, lang: 'python', filename: 'Python' });
+  const rsCode = renderCodeBlock({ code: block.rust, lang: 'rust', filename: 'Rust' });
+
+  return `
+    <div class="compare-block" data-compare-id="${cid}">
+      <div class="compare-header">
+        <span class="compare-title">Python ↔ Rust 비교 · ${escapeHtml(block.title)}</span>
+        <div class="compare-tabs" role="tablist">
+          <button class="compare-tab-btn is-active" type="button" data-compare-tab="rust" data-compare-target="${cid}">Rust</button>
+          <button class="compare-tab-btn" type="button" data-compare-tab="python" data-compare-target="${cid}">Python</button>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-pane" data-pane="python">${pyCode}</div>
+        <div class="compare-pane" data-pane="rust">${rsCode}</div>
+      </div>
+      ${block.note ? `<div class="compare-note">💡 ${escapeHtml(block.note)}</div>` : ''}
+    </div>`;
+}
+
+function renderBlock(block, idx) {
+  switch (block.kind) {
+    case 'p':
+      return `<p>${block.html}</p>`;
+    case 'ul':
+      return `<ul>${block.items.map((li) => `<li>${li}</li>`).join('')}</ul>`;
+    case 'table':
+      return `
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>${block.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+              ${block.rows
+                .map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`)
+                .join('')}
+            </tbody>
+          </table>
+        </div>`;
+    case 'callout': {
+      const icon = block.variant === 'python' ? '🐍' : block.variant === 'warn' ? '⚠' : '✦';
+      return `
+        <div class="callout type-${block.variant || 'tip'}">
+          <div class="callout-title">${icon} ${escapeHtml(block.title)}</div>
+          <div>${block.html}</div>
+        </div>`;
+    }
+    case 'code':
+      return renderCodeBlock(block);
+    case 'compare':
+      return renderCompareBlock(block, idx);
+    default:
+      return '';
+  }
+}
+
+function renderQuiz(item) {
+  if (!item.quiz) return '';
+  const q = item.quiz;
+  const chosen = state.quizAnswers[item.id];
+  const answered = chosen !== undefined;
+  const isCorrect = answered && chosen === q.correctIndex;
+
+  return `
+    <section class="quiz-box" aria-label="이해도 확인 퀴즈">
+      <div class="quiz-header">
+        <span class="quiz-kicker">Check · 컴파일 & 개념 퀴즈</span>
+        ${answered ? `<button class="code-btn" type="button" data-quiz-reset="${item.id}">다시 풀기</button>` : ''}
+      </div>
+      <p class="quiz-question">${escapeHtml(q.question)}</p>
+      ${q.code ? renderCodeBlock({ code: q.code, lang: q.lang || 'rust', filename: 'quiz.rs' }) : ''}
+      <div class="quiz-options">
+        ${q.options
+          .map((opt, idx) => {
+            let extraCls = '';
+            if (answered) {
+              if (idx === q.correctIndex) extraCls = ' is-correct';
+              else if (idx === chosen) extraCls = ' is-wrong';
+            }
+            return `
+              <button
+                class="quiz-opt${extraCls}"
+                type="button"
+                data-quiz-item="${item.id}"
+                data-quiz-opt="${idx}"
+                ${answered ? 'disabled' : ''}
+              >
+                ${idx + 1}. ${escapeHtml(opt)}
+              </button>`;
+          })
+          .join('')}
+      </div>
+      ${
+        answered
+          ? `<div class="quiz-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}">
+              <strong>${isCorrect ? '정답입니다!' : '아쉽네요, 다시 확인해 보세요.'}</strong><br />
+              ${escapeHtml(q.explanation)}
+            </div>`
+          : ''
+      }
+    </section>`;
+}
+
+function renderPrevNextFooter(item) {
+  const idx = ALL_ITEMS.findIndex((x) => x.id === item.id);
+  const prev = idx > 0 ? ALL_ITEMS[idx - 1] : null;
+  const next = idx < ALL_ITEMS.length - 1 ? ALL_ITEMS[idx + 1] : null;
+  const isDone = state.completed.has(item.id);
+
+  return `
+    <footer class="lesson-footer">
+      <div class="complete-bar">
+        <div>
+          <strong>${isDone ? '학습을 완료했습니다!' : '이 단원 학습을 마치셨나요?'}</strong>
+          <div style="font-size:0.83rem;color:var(--text-secondary);">완료 표시를 누르면 사이드바 진도율에 자동 반영됩니다.</div>
+        </div>
+        <button id="toggle-complete-btn" class="btn-complete${isDone ? ' is-done' : ''}" type="button" data-complete-id="${item.id}">
+          ${isDone ? '✓ 완료됨' : '○ 완료로 표시'}
+        </button>
+      </div>
+      <div class="prev-next-row">
+        ${
+          prev
+            ? `<button class="nav-card-btn" type="button" data-nav-item="${prev.id}">
+                 <span class="nav-card-dir">← 이전</span>
+                 <span class="nav-card-title">${escapeHtml(prev.shortTitle)}</span>
+               </button>`
+            : '<div></div>'
+        }
+        ${
+          next
+            ? `<button class="nav-card-btn is-next" type="button" data-nav-item="${next.id}">
+                 <span class="nav-card-dir">다음 →</span>
+                 <span class="nav-card-title">${escapeHtml(next.shortTitle)}</span>
+               </button>`
+            : `<button class="nav-card-btn is-next" type="button" data-nav-home="true">
+                 <span class="nav-card-dir">커리큘럼 완주 →</span>
+                 <span class="nav-card-title">로드맵 홈으로</span>
+               </button>`
+        }
+      </div>
+    </footer>`;
+}
+
+function renderLessonView(item) {
+  const track = TRACK_MAP.get(item.track);
+  const sectionsHtml = item.sections
+    .map(
+      (sec) => `
+      <section class="lesson-section">
+        <h2>${escapeHtml(sec.heading)}</h2>
+        ${sec.blocks.map((b, i) => renderBlock(b, i)).join('')}
+      </section>`
+    )
+    .join('');
+
+  return `
+    <div class="lesson-meta-bar">
+      <span class="meta-tag track-${item.track}">${escapeHtml(track.name)} 트랙</span>
+      <span class="meta-tag">예상 ${escapeHtml(item.duration)}</span>
+      ${item.tags
+        .slice(0, 4)
+        .map((t) => `<span class="meta-tag">#${escapeHtml(t)}</span>`)
+        .join('')}
+    </div>
+    <h1 class="lesson-title">${escapeHtml(item.title)}</h1>
+    <p class="lesson-summary">${escapeHtml(item.summary)}</p>
+    ${sectionsHtml}
+    ${renderQuiz(item)}
+    ${renderPrevNextFooter(item)}
+  `;
+}
+
+function renderProjectView(item) {
+  const track = TRACK_MAP.get(item.track);
+  const checks = state.projectChecks[item.id] || {};
+  const checkedCount = item.requirements.filter((_, i) => Boolean(checks[i])).length;
+
+  const checklistHtml = item.requirements
+    .map((req, i) => {
+      const checked = Boolean(checks[i]);
+      return `
+        <li>
+          <label class="project-check-item${checked ? ' is-checked' : ''}">
+            <input type="checkbox" data-proj-id="${item.id}" data-req-idx="${i}" ${checked ? 'checked' : ''} />
+            <span>${escapeHtml(req)}</span>
+          </label>
+        </li>`;
+    })
+    .join('');
+
+  const hintsHtml = item.hints
+    .map(
+      (h) => `
+      <details class="hint-item">
+        <summary>${escapeHtml(h.title)}</summary>
+        <div class="hint-body">
+          <p>${h.html}</p>
+          ${h.code ? renderCodeBlock({ code: h.code, lang: h.lang || 'rust' }) : ''}
+        </div>
+      </details>`
+    )
+    .join('');
+
+  const solutionTabsHtml = item.solutionFiles
+    .map(
+      (f, idx) => `
+      <button
+        class="solution-tab-btn${idx === 0 ? ' is-active' : ''}"
+        type="button"
+        data-sol-tab="${idx}"
+      >${escapeHtml(f.filename)}</button>`
+    )
+    .join('');
+
+  const solutionPanelsHtml = item.solutionFiles
+    .map(
+      (f, idx) => `
+      <div class="solution-panel" data-sol-panel="${idx}" ${idx === 0 ? '' : 'hidden'}>
+        ${renderCodeBlock({ code: f.code, lang: f.lang, filename: f.filename })}
+      </div>`
+    )
+    .join('');
+
+  return `
+    <div class="lesson-meta-bar">
+      <span class="meta-tag track-${item.track}">${escapeHtml(track.name)} · 미니 프로젝트</span>
+      <span class="meta-tag">예상 ${escapeHtml(item.duration)}</span>
+    </div>
+    <h1 class="lesson-title">${escapeHtml(item.title)}</h1>
+    <p class="lesson-summary">${escapeHtml(item.summary)}</p>
+
+    <section class="lesson-section">
+      <h2>핵심 활용 개념</h2>
+      <div class="lesson-meta-bar">
+        ${item.concepts.map((c) => `<span class="meta-tag">${escapeHtml(c)}</span>`).join('')}
+      </div>
+    </section>
+
+    <section class="lesson-section">
+      <h2>구현 요구사항 체크리스트 (${checkedCount}/${item.requirements.length})</h2>
+      <p>직접 <code>cargo new</code>로 프로젝트를 만들고 아래 요구사항을 하나씩 구현해 체크해 보세요.</p>
+      <ul class="project-checklist">${checklistHtml}</ul>
+    </section>
+
+    <section class="lesson-section">
+      <h2>단계별 설계 힌트</h2>
+      <div class="hints-list">${hintsHtml}</div>
+    </section>
+
+    <section class="lesson-section">
+      <h2>레퍼런스 완성 코드</h2>
+      <p>막히거나 구현 후 Rust다운 패턴과 비교하고 싶을 때 파일 탭을 눌러 확인해 보세요. (표준 라이브러리 기반 코드는 <code>rustc</code>로 실제 컴파일 검증을 마쳤습니다.)</p>
+      <div class="solution-tabs" role="tablist">${solutionTabsHtml}</div>
+      ${solutionPanelsHtml}
+    </section>
+
+    <section class="lesson-section">
+      <h2>실행 및 테스트 예시</h2>
+      ${renderCodeBlock({
+        code: item.runCommand.code,
+        lang: 'bash',
+        filename: 'Terminal',
+        output: item.runCommand.output
+      })}
+    </section>
+
+    <section class="lesson-section">
+      <h2>심화 확장 미션</h2>
+      <ul>
+        ${item.extensions.map((ext) => `<li>${escapeHtml(ext)}</li>`).join('')}
+      </ul>
+    </section>
+
+    ${renderPrevNextFooter(item)}
+  `;
+}
+
+function renderHomeView() {
+  const nextUnread = ALL_ITEMS.find((item) => !state.completed.has(item.id)) || ALL_ITEMS[0];
+  const doneCount = state.completed.size;
+
+  const trackCardsHtml = TRACKS.map((track) => {
+    const items = ALL_ITEMS.filter((i) => i.track === track.id);
+    const trackDone = items.filter((i) => state.completed.has(i.id)).length;
+    return `
+      <section class="track-card">
+        <div class="track-card-top">
+          <h2 class="track-card-title">
+            <span class="track-dot ${track.id}"></span>
+            ${escapeHtml(track.fullTitle)}
+          </h2>
+          <span class="track-card-stat">${trackDone} / ${items.length} 완료</span>
+        </div>
+        <p class="track-card-desc">${escapeHtml(track.description)}</p>
+        <div class="track-lesson-list">
+          ${items
+            .map((item) => {
+              const isDone = state.completed.has(item.id);
+              const isProj = item.type === 'project';
+              return `
+                <button
+                  class="track-lesson-chip${isProj ? ' is-project' : ''}"
+                  type="button"
+                  data-nav-item="${item.id}"
+                >
+                  <span>${isDone ? '✓' : isProj ? '🛠' : '→'}</span>
+                  <span>${escapeHtml(item.shortTitle.replace(/^🛠\s*/, ''))}</span>
+                </button>`;
+            })
+            .join('')}
+        </div>
+      </section>`;
+  }).join('');
+
+  return `
+    <section class="hero-section">
+      <div class="hero-kicker">Rust Learning Handbook · Python 중급자 맞춤 과정</div>
+      <h1 class="hero-title">파이썬 감각 그대로,<br />Rust를 가장 빠르게 체득하는 실전 가이드</h1>
+      <p class="hero-lead">
+        기초 문법을 처음부터 훑는 대신, 파이썬 중급자가 이미 아는 개념(<code>dataclass</code>, <code>try/except</code>, <code>Protocol</code>, <code>asyncio</code>, <code>pydantic</code>)을 Rust의 소유권·타입·동시성 모델로 직접 번역해 익힙니다.
+        <strong>기초 → 중급 → 실전</strong> 11개 레슨과 <strong>4개의 실전 미니 프로젝트</strong>가 하나의 흐름으로 이어집니다.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-primary" type="button" data-nav-item="${nextUnread.id}">
+          ${doneCount > 0 ? `이어서 학습하기 (${escapeHtml(nextUnread.shortTitle)})` : '01. 설치와 첫 실행부터 시작하기 →'}
+        </button>
+        <button class="btn-secondary" type="button" id="hero-cheatsheet-btn">
+          Python ↔ Rust 빠른 치트시트
+        </button>
+      </div>
+    </section>
+
+    <div class="roadmap-grid">${trackCardsHtml}</div>
+
+    <section class="callout type-python">
+      <div class="callout-title">🐍 이 사이트를 200% 활용하는 방법</div>
+      <div>
+        각 레슨의 <strong>Python ↔ Rust 비교 코드</strong>로 멘탈 모델을 먼저 맞춘 뒤, 코드 블록의 <strong>복사 버튼</strong>으로 로컬 Cargo 프로젝트에 붙여넣고 직접 수정해 보세요.
+        특히 에러 예시(<code>E0382</code>)를 일부러 컴파일해 보며 컴파일러 메시지를 읽는 습관을 들이면 Rust 학습 속도가 2배 빨라집니다.
+      </div>
+    </section>
+  `;
+}
+
+function renderSidebar() {
+  const container = document.getElementById('sidebar-tracks');
+  const q = state.searchQuery.trim().toLowerCase();
+
+  let matchedTotal = 0;
+  const html = TRACKS.map((track) => {
+    const items = ALL_ITEMS.filter((item) => {
+      if (item.track !== track.id) return false;
+      if (!q) return true;
+      const haystack = `${item.title} ${item.shortTitle} ${item.summary} ${item.tags.join(' ')}`.toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (items.length === 0) return '';
+    matchedTotal += items.length;
+
+    const listHtml = items
+      .map((item) => {
+        const isActive = state.currentView === item.id;
+        const isDone = state.completed.has(item.id);
+        const isProj = item.type === 'project';
+        return `
+          <button
+            class="nav-item${isActive ? ' is-active' : ''}${isDone ? ' is-done' : ''}"
+            type="button"
+            data-nav-item="${item.id}"
+          >
+            <span class="nav-check" aria-hidden="true">${isDone ? '✓' : ''}</span>
+            <span class="nav-item-text">
+              ${isProj ? '<span class="nav-badge-project">PROJECT</span>' : ''}
+              ${escapeHtml(item.shortTitle.replace(/^🛠\s*/, ''))}
+            </span>
+          </button>`;
+      })
+      .join('');
+
+    return `
+      <div class="track-group">
+        <div class="track-group-header">
+          <span><span class="track-dot ${track.id}"></span>${escapeHtml(track.name)} 트랙</span>
+          <span>${items.length}</span>
+        </div>
+        ${listHtml}
+      </div>`;
+  }).join('');
+
+  container.innerHTML =
+    matchedTotal > 0
+      ? html
+      : `<div class="empty-search">'${escapeHtml(state.searchQuery)}'에 일치하는 레슨이 없습니다.</div>`;
+
+  // Progress bar update
+  const total = ALL_ITEMS.length;
+  const done = state.completed.size;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progress-label').textContent = `${done} / ${total} 완료 (${pct}%)`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+
+  const homeBtn = document.getElementById('nav-home-btn');
+  if (homeBtn) {
+    homeBtn.classList.toggle('is-active', state.currentView === 'home');
+  }
+}
+
+function renderCheatsheet() {
+  const body = document.getElementById('cheatsheet-body');
+  body.innerHTML = CHEATSHEET_CATEGORIES.map(
+    (cat) => `
+      <section class="cheat-category">
+        <h3>${escapeHtml(cat.title)}</h3>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:32%">Python</th>
+                <th style="width:36%">Rust</th>
+                <th>핵심 포인트</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${cat.rows
+                .map(
+                  (r) => `
+                  <tr>
+                    <td><code>${escapeHtml(r.py)}</code></td>
+                    <td><code>${escapeHtml(r.rs)}</code></td>
+                    <td>${escapeHtml(r.note)}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>`
+  ).join('');
+}
+
+function applyResponsiveComparePanes() {
+  const isNarrow = window.innerWidth <= 960;
+  document.querySelectorAll('.compare-block').forEach((block) => {
+    const activeTabBtn = block.querySelector('.compare-tab-btn.is-active');
+    const activeLang = activeTabBtn ? activeTabBtn.dataset.compareTab : 'rust';
+    block.querySelectorAll('.compare-pane').forEach((pane) => {
+      if (isNarrow) {
+        pane.hidden = pane.dataset.pane !== activeLang;
+      } else {
+        pane.hidden = false;
+      }
+    });
+  });
+}
+
+function renderView(scrollToTop = true) {
+  codeRegistry = new Map();
+  codeSeq = 0;
+
+  const root = document.getElementById('view-root');
+  if (state.currentView === 'home') {
+    root.innerHTML = renderHomeView();
+  } else {
+    const item = ITEM_MAP.get(state.currentView);
+    if (!item) {
+      state.currentView = 'home';
+      root.innerHTML = renderHomeView();
+    } else if (item.type === 'project') {
+      root.innerHTML = renderProjectView(item);
+    } else {
+      root.innerHTML = renderLessonView(item);
+    }
+  }
+
+  renderSidebar();
+  applyResponsiveComparePanes();
+
+  if (scrollToTop) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+function navigateTo(target, pushHash = true) {
+  if (target === 'home' || !ITEM_MAP.has(target)) {
+    state.currentView = 'home';
+    if (pushHash) history.replaceState(null, '', '#home');
+  } else {
+    state.currentView = target;
+    if (pushHash) history.replaceState(null, '', `#item/${target}`);
+  }
+  closeMobileSidebar();
+  renderView(true);
+}
+
+function parseHashRoute() {
+  const h = window.location.hash || '';
+  const match = h.match(/^#item\/(.+)$/);
+  if (match && ITEM_MAP.has(match[1])) {
+    return match[1];
+  }
+  return 'home';
+}
+
+// Theme management
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  writeStorage(STORAGE_KEYS.theme, theme);
+}
+
+function initTheme() {
+  const saved = readStorage(STORAGE_KEYS.theme, null);
+  if (saved === 'dark' || saved === 'light') {
+    applyTheme(saved);
+    return;
+  }
+  if (document.documentElement.classList.contains('dark')) {
+    applyTheme('dark');
+  } else if (document.documentElement.classList.contains('light')) {
+    applyTheme('light');
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    applyTheme('dark');
+  } else {
+    applyTheme('light');
+  }
+}
+
+function toggleTheme() {
+  applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+}
+
+// Mobile Sidebar Controls
+function openMobileSidebar() {
+  document.getElementById('sidebar').classList.add('is-open');
+  document.getElementById('sidebar-backdrop').classList.add('is-open');
+}
+
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('is-open');
+  document.getElementById('sidebar-backdrop').classList.remove('is-open');
+}
+
+// Cheatsheet Modal Controls
+function openCheatsheet() {
+  document.getElementById('cheatsheet-modal').hidden = false;
+  closeMobileSidebar();
+}
+
+function closeCheatsheet() {
+  document.getElementById('cheatsheet-modal').hidden = true;
+}
+
+// Clipboard copy helper with textarea fallback
+async function copyText(text, btn) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      throw new Error('fallback');
+    }
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  const orig = btn.textContent;
+  btn.textContent = '✓ 복사됨';
+  btn.classList.add('is-copied');
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.classList.remove('is-copied');
+  }, 1500);
+}
+
+function bindEvents() {
+  document.getElementById('brand-home-btn').addEventListener('click', () => navigateTo('home'));
+  document.getElementById('mobile-brand-btn').addEventListener('click', () => navigateTo('home'));
+  document.getElementById('nav-home-btn').addEventListener('click', () => navigateTo('home'));
+
+  document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+  document.getElementById('mobile-theme-btn').addEventListener('click', toggleTheme);
+
+  document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+  document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+  document.getElementById('open-cheatsheet-btn').addEventListener('click', openCheatsheet);
+  document.getElementById('close-cheatsheet-btn').addEventListener('click', closeCheatsheet);
+  document.getElementById('cheatsheet-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'cheatsheet-modal') closeCheatsheet();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeCheatsheet();
+      closeMobileSidebar();
+    }
+  });
+
+  document.getElementById('curriculum-search').addEventListener('input', (e) => {
+    state.searchQuery = e.target.value;
+    renderSidebar();
+  });
+
+  // Event delegation across sidebar & view-root
+  document.addEventListener('click', (e) => {
+    const navItemBtn = e.target.closest('[data-nav-item]');
+    if (navItemBtn) {
+      navigateTo(navItemBtn.dataset.navItem);
+      return;
+    }
+
+    if (e.target.closest('[data-nav-home]')) {
+      navigateTo('home');
+      return;
+    }
+
+    if (e.target.closest('#hero-cheatsheet-btn')) {
+      openCheatsheet();
+      return;
+    }
+
+    const copyBtn = e.target.closest('[data-copy-id]');
+    if (copyBtn) {
+      const code = codeRegistry.get(copyBtn.dataset.copyId);
+      if (code !== undefined) copyText(code, copyBtn);
+      return;
+    }
+
+    const toggleOutBtn = e.target.closest('[data-toggle-output]');
+    if (toggleOutBtn) {
+      const targetPre = document.getElementById(toggleOutBtn.dataset.toggleOutput);
+      if (targetPre) {
+        const nextHidden = !targetPre.hidden;
+        targetPre.hidden = nextHidden;
+        toggleOutBtn.setAttribute('aria-expanded', String(!nextHidden));
+      }
+      return;
+    }
+
+    const cmpTabBtn = e.target.closest('[data-compare-tab]');
+    if (cmpTabBtn) {
+      const container = document.querySelector(`[data-compare-id="${cmpTabBtn.dataset.compareTarget}"]`);
+      if (container) {
+        container.querySelectorAll('.compare-tab-btn').forEach((b) => b.classList.remove('is-active'));
+        cmpTabBtn.classList.add('is-active');
+        applyResponsiveComparePanes();
+      }
+      return;
+    }
+
+    const solTabBtn = e.target.closest('[data-sol-tab]');
+    if (solTabBtn) {
+      const idx = solTabBtn.dataset.solTab;
+      const section = solTabBtn.closest('.lesson-section');
+      if (section) {
+        section.querySelectorAll('.solution-tab-btn').forEach((b) => b.classList.remove('is-active'));
+        solTabBtn.classList.add('is-active');
+        section.querySelectorAll('.solution-panel').forEach((panel) => {
+          panel.hidden = panel.dataset.solPanel !== idx;
+        });
+      }
+      return;
+    }
+
+    const quizOptBtn = e.target.closest('[data-quiz-opt]');
+    if (quizOptBtn) {
+      const itemId = quizOptBtn.dataset.quizItem;
+      const optIdx = Number(quizOptBtn.dataset.quizOpt);
+      state.quizAnswers[itemId] = optIdx;
+      renderView(false);
+      return;
+    }
+
+    const quizResetBtn = e.target.closest('[data-quiz-reset]');
+    if (quizResetBtn) {
+      delete state.quizAnswers[quizResetBtn.dataset.quizReset];
+      renderView(false);
+      return;
+    }
+
+    const completeBtn = e.target.closest('[data-complete-id]');
+    if (completeBtn) {
+      const id = completeBtn.dataset.completeId;
+      if (state.completed.has(id)) {
+        state.completed.delete(id);
+      } else {
+        state.completed.add(id);
+      }
+      writeStorage(STORAGE_KEYS.completed, [...state.completed]);
+      renderView(false);
+      return;
+    }
+  });
+
+  // Mini-project checklist persistence
+  document.addEventListener('change', (e) => {
+    const cb = e.target.closest('input[data-proj-id]');
+    if (!cb) return;
+    const pid = cb.dataset.projId;
+    const idx = cb.dataset.reqIdx;
+    if (!state.projectChecks[pid]) state.projectChecks[pid] = {};
+    state.projectChecks[pid][idx] = cb.checked;
+    writeStorage(STORAGE_KEYS.checklist, state.projectChecks);
+    renderView(false);
+  });
+
+  window.addEventListener('hashchange', () => {
+    const next = parseHashRoute();
+    if (next !== state.currentView) {
+      state.currentView = next;
+      renderView(true);
+    }
+  });
+
+  window.addEventListener('resize', applyResponsiveComparePanes);
+  window.addEventListener('themechange', () => {
+    if (document.documentElement.classList.contains('dark')) applyTheme('dark');
+    else if (document.documentElement.classList.contains('light')) applyTheme('light');
+  });
+}
+
+function init() {
+  initTheme();
+  renderCheatsheet();
+  bindEvents();
+  state.currentView = parseHashRoute();
+  renderView(true);
+}
+
+init();
+
+
+})();
+  </script>
+</body>
+</html>

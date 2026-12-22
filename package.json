@@ -1,0 +1,11 @@
+{
+  "name": "rust-for-pythonistas",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "파이썬 중급 개발자를 위한 Rust 실전 학습 웹사이트",
+  "scripts": {
+    "test": "node --test tests/highlighter.test.mjs",
+    "verify:rust": "node scripts/verify-rust-snippets.mjs",
+    "build": "node scripts/build-standalone.mjs"
+  }
+}

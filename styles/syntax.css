@@ -1,0 +1,252 @@
+/* Syntax Highlighter & Code Block Styles */
+.code-block {
+  margin: 1.25rem 0 1.5rem;
+  border-radius: var(--radius-md);
+  background: #171a21;
+  border: 1px solid #2a303d;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  background: #1f242e;
+  border-bottom: 1px solid #2b3140;
+  font-size: 0.78rem;
+  color: #a6b0c3;
+}
+
+.code-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.code-lang-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: #2b3242;
+  color: #d6deeb;
+}
+
+.code-lang-badge.lang-rust {
+  background: rgba(228, 107, 79, 0.2);
+  color: #f3957e;
+}
+
+.code-lang-badge.lang-python {
+  background: rgba(104, 168, 223, 0.2);
+  color: #8cc4f2;
+}
+
+.code-lang-badge.lang-toml {
+  background: rgba(232, 192, 110, 0.18);
+  color: #ebd08c;
+}
+
+.code-lang-badge.lang-bash {
+  background: rgba(118, 199, 183, 0.18);
+  color: #8ad6c7;
+}
+
+.code-filename {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #cfd7e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.code-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.26rem 0.6rem;
+  border-radius: 5px;
+  border: 1px solid #343c4e;
+  background: #252b38;
+  color: #d2daea;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.code-btn:hover {
+  background: #303849;
+  border-color: #49546b;
+  color: #ffffff;
+}
+
+.code-btn.is-copied {
+  background: rgba(76, 194, 137, 0.18);
+  border-color: rgba(76, 194, 137, 0.5);
+  color: #7ee2b0;
+}
+
+.code-body {
+  overflow-x: auto;
+  padding: 0.85rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.845rem;
+  line-height: 1.64;
+  color: #dde3ee;
+  tab-size: 4;
+}
+
+.code-line {
+  display: flex;
+  padding: 0 1rem 0 0;
+  min-width: max-content;
+}
+
+.code-line.is-highlighted {
+  background: rgba(228, 107, 79, 0.15);
+  box-shadow: inset 3px 0 0 #e46b4f;
+}
+
+.line-no {
+  user-select: none;
+  flex: 0 0 3rem;
+  padding-right: 0.9rem;
+  text-align: right;
+  color: #5a657a;
+  font-size: 0.78rem;
+}
+
+.line-text {
+  white-space: pre;
+  flex: 1;
+}
+
+/* Syntax Token Palette (High-contrast warm slate theme) */
+.tok-kw {
+  color: #f08a6c;
+  font-weight: 600;
+}
+
+.tok-type {
+  color: #e8c06e;
+}
+
+.tok-macro {
+  color: #76c7b7;
+  font-weight: 500;
+}
+
+.tok-fn {
+  color: #7bb4eb;
+}
+
+.tok-str {
+  color: #99cb85;
+}
+
+.tok-num {
+  color: #e6a072;
+}
+
+.tok-lifetime {
+  color: #df96bb;
+  font-style: italic;
+}
+
+.tok-attr {
+  color: #a4b1c8;
+  font-style: italic;
+}
+
+.tok-const {
+  color: #e6a072;
+  font-weight: 600;
+}
+
+.tok-comment {
+  color: #7b879d;
+  font-style: italic;
+}
+
+.tok-op {
+  color: #c6d0e0;
+}
+
+.tok-prompt {
+  color: #76c7b7;
+  font-weight: 700;
+  user-select: none;
+}
+
+/* Attached Output / Compiler Error Panel */
+.code-output-wrap {
+  border-top: 1px solid #2b3140;
+  background: #12151b;
+}
+
+.code-output-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.95rem;
+  background: transparent;
+  border: none;
+  color: #9aa7bd;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.code-output-toggle:hover {
+  background: rgba(255, 255, 255, 0.03);
+  color: #dde4f0;
+}
+
+.code-output-toggle.is-error {
+  color: #f08989;
+}
+
+.code-output-pre {
+  margin: 0;
+  padding: 0.75rem 1rem 0.95rem;
+  border-top: 1px dashed #29303e;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.58;
+  color: #c4d0e3;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.code-output-pre.is-error {
+  color: #f4a4a4;
+  background: rgba(191, 47, 47, 0.08);
+}
+
+.code-output-pre[hidden] {
+  display: none;
+}
