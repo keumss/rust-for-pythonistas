@@ -68,3 +68,63 @@ test('highlightCodeByLines produces accurate line numbers and highlighted line m
   assert.match(html, /class="code-line is-highlighted"><span class="line-no" aria-hidden="true">2<\/span>/);
   assert.match(html, /class="line-no" aria-hidden="true">3<\/span>/);
 });
+
+test('Bash highlighter handles URLs and file paths with slashes without hanging', () => {
+  const cmd = '$ curl -sSf https://sh.rustup.rs | sh\n$ ls src/main.rs target/release/';
+  const html = highlightCodeByLines(cmd, 'bash');
+  assert.ok(html.includes('https://sh.rustup.rs'));
+  assert.ok(html.includes('src/main.rs'));
+});
+
+test('Every single code block across all 15 curriculum lessons and projects highlights cleanly', async () => {
+  const [{ BASICS_ITEMS }, { INTERMEDIATE_ITEMS }, { PRACTICAL_ITEMS }] = await Promise.all([
+    import('../src/data/curriculum-basics.js'),
+    import('../src/data/curriculum-intermediate.js'),
+    import('../src/data/curriculum-practical.js')
+  ]);
+  const all = [...BASICS_ITEMS, ...INTERMEDIATE_ITEMS, ...PRACTICAL_ITEMS];
+  let count = 0;
+
+  for (const item of all) {
+    if (item.sections) {
+      for (const sec of item.sections) {
+        for (const b of sec.blocks) {
+          if (b.kind === 'code') {
+            const out = highlightCodeByLines(b.code, b.lang, b.highlightLines || []);
+            assert.ok(out.length > 0, `Empty highlight output in ${item.id}`);
+            count++;
+          } else if (b.kind === 'compare') {
+            assert.ok(highlightCodeByLines(b.python, 'python').length > 0);
+            assert.ok(highlightCodeByLines(b.rust, 'rust').length > 0);
+            count += 2;
+          }
+        }
+      }
+    }
+    if (item.quiz?.code) {
+      assert.ok(highlightCodeByLines(item.quiz.code, item.quiz.lang || 'rust').length > 0);
+      count++;
+    }
+    if (item.hints) {
+      for (const h of item.hints) {
+        if (h.code) {
+          assert.ok(highlightCodeByLines(h.code, h.lang || 'rust').length > 0);
+          count++;
+        }
+      }
+    }
+    if (item.solutionFiles) {
+      for (const f of item.solutionFiles) {
+        assert.ok(highlightCodeByLines(f.code, f.lang).length > 0);
+        count++;
+      }
+    }
+    if (item.runCommand) {
+      assert.ok(highlightCodeByLines(item.runCommand.code, 'bash').length > 0);
+      count++;
+    }
+  }
+
+  assert.ok(count >= 30, `Expected >= 30 highlighted blocks across curriculum, got ${count}`);
+});
+

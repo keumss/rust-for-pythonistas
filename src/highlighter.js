@@ -499,10 +499,11 @@ function tokenizeBash(code) {
         }
       }
 
-      // Commands / words
+      // Commands / paths / words
       if (/[a-zA-Z0-9_./-]/.test(ch)) {
         const start = i;
-        while (i < len && /[a-zA-Z0-9_.-]/.test(line[i])) i++;
+        while (i < len && /[a-zA-Z0-9_./-]/.test(line[i])) i++;
+        if (i === start) i++;
         const word = line.slice(start, i);
         if (BASH_COMMANDS.has(word)) {
           tokens.push({ cls: 'kw', text: word });

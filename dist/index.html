@@ -2120,10 +2120,11 @@ function tokenizeBash(code) {
         }
       }
 
-      // Commands / words
+      // Commands / paths / words
       if (/[a-zA-Z0-9_./-]/.test(ch)) {
         const start = i;
-        while (i < len && /[a-zA-Z0-9_.-]/.test(line[i])) i++;
+        while (i < len && /[a-zA-Z0-9_./-]/.test(line[i])) i++;
+        if (i === start) i++;
         const word = line.slice(start, i);
         if (BASH_COMMANDS.has(word)) {
           tokens.push({ cls: 'kw', text: word });
@@ -5133,13 +5134,28 @@ function renderView(scrollToTop = true) {
 }
 
 function navigateTo(target, pushHash = true) {
+  let nextHash = '#home';
   if (target === 'home' || !ITEM_MAP.has(target)) {
     state.currentView = 'home';
-    if (pushHash) history.replaceState(null, '', '#home');
   } else {
     state.currentView = target;
-    if (pushHash) history.replaceState(null, '', `#item/${target}`);
+    nextHash = `#item/${target}`;
   }
+
+  if (pushHash) {
+    try {
+      if (window.location.hash !== nextHash) {
+        history.pushState(null, '', nextHash);
+      }
+    } catch {
+      try {
+        window.location.hash = nextHash;
+      } catch {
+        // Ignore in restricted null-origin iframes; in-memory state still navigates
+      }
+    }
+  }
+
   closeMobileSidebar();
   renderView(true);
 }

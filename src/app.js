@@ -600,13 +600,28 @@ function renderView(scrollToTop = true) {
 }
 
 function navigateTo(target, pushHash = true) {
+  let nextHash = '#home';
   if (target === 'home' || !ITEM_MAP.has(target)) {
     state.currentView = 'home';
-    if (pushHash) history.replaceState(null, '', '#home');
   } else {
     state.currentView = target;
-    if (pushHash) history.replaceState(null, '', `#item/${target}`);
+    nextHash = `#item/${target}`;
   }
+
+  if (pushHash) {
+    try {
+      if (window.location.hash !== nextHash) {
+        history.pushState(null, '', nextHash);
+      }
+    } catch {
+      try {
+        window.location.hash = nextHash;
+      } catch {
+        // Ignore in restricted null-origin iframes; in-memory state still navigates
+      }
+    }
+  }
+
   closeMobileSidebar();
   renderView(true);
 }
