@@ -1,4 +1,4 @@
-import { escapeHtml, highlightCodeByLines } from './highlighter.js';
+import { escapeHtml, highlightCodeByLines } from './highlighter.js?v=2';
 import { TRACKS, BASICS_ITEMS } from './data/curriculum-basics.js';
 import { INTERMEDIATE_ITEMS } from './data/curriculum-intermediate.js';
 import { PRACTICAL_ITEMS } from './data/curriculum-practical.js';

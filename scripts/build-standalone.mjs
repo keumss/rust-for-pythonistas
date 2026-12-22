@@ -54,7 +54,7 @@ const standaloneHtml = htmlTemplate
     () => `<style>\n${cssBundle}\n  </style>`
   )
   .replace(
-    /<script type="module" src="\.\/src\/app\.js"><\/script>/i,
+    /<script type="module" src="\.\/src\/app\.js(?:\?[^"]*)?"><\/script>/i,
     () => `<script>\n${safeJs}\n  </script>`
   );
 
